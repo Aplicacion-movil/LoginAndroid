@@ -1,7 +1,10 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Base.Theme.LoginAndroid" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your dark theme here. -->
-        <!-- <item name="colorPrimary">@color/my_dark_primary</item> -->
+<resources>
+    <style name="Base.Theme.FreshMarket" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/freshmarket_mint</item>
+        <item name="colorOnPrimary">@color/freshmarket_green_dark</item>
+        <item name="colorPrimaryContainer">@color/freshmarket_green_dark</item>
+        <item name="colorOnPrimaryContainer">@color/freshmarket_mint</item>
     </style>
+
+    <style name="Theme.FreshMarket" parent="Base.Theme.FreshMarket" />
 </resources>

@@ -1,9 +1,10 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Base.Theme.LoginAndroid" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+<resources>
+    <style name="Base.Theme.FreshMarket" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/freshmarket_green</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorPrimaryContainer">@color/freshmarket_mint</item>
+        <item name="colorOnPrimaryContainer">@color/freshmarket_green_dark</item>
     </style>
 
-    <style name="Theme.LoginAndroid" parent="Base.Theme.LoginAndroid" />
+    <style name="Theme.FreshMarket" parent="Base.Theme.FreshMarket" />
 </resources>

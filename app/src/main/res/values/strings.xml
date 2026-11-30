@@ -1,3 +1,6 @@
 <resources>
-    <string name="app_name">LoginAndroid</string>
+    <string name="app_name">FreshMarket</string>
+    <string name="welcome_title">Tu supermercado, más cerca</string>
+    <string name="welcome_description">La base de FreshMarket está lista para incorporar el catálogo, el carrito y la gestión de pedidos.</string>
+    <string name="welcome_image_description">Cesta de la compra de FreshMarket</string>
 </resources>

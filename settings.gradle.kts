@@ -22,6 +22,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "LoginAndroid"
+rootProject.name = "FreshMarket"
 include(":app")
- 
