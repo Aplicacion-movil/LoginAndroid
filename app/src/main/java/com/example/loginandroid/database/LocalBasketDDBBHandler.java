@@ -54,7 +54,7 @@ public class LocalBasketDDBBHandler extends SQLiteOpenHelper {
         onCreate(db);
     }
 
-    public void addNewItem(int prodId, String name, float price, int quant, String img) {
+    public void insertItem(int prodId, String name, float price, int quant, String img) {
         SQLiteDatabase db = this.getWritableDatabase();
 
         ContentValues values = new ContentValues();
