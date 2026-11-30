@@ -8,6 +8,12 @@ const DB_NAME = 'freshmarket_db';
 const DB_USER = 'root';
 const DB_PASSWORD = '';
 
+function configuracionBD(string $nombre, string $valorPorDefecto): string
+{
+    $valor = getenv($nombre);
+    return $valor === false ? $valorPorDefecto : $valor;
+}
+
 header('Content-Type: application/json; charset=UTF-8');
 header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Headers: Content-Type');
@@ -94,17 +100,17 @@ function obtenerConexion(): PDO
     }
 
     $dsn = sprintf(
-        'mysql:host=%s;port=%d;dbname=%s;charset=utf8mb4',
-        DB_HOST,
-        DB_PORT,
-        DB_NAME
+        'mysql:host=%s;port=%s;dbname=%s;charset=utf8mb4',
+        configuracionBD('FRESHMARKET_DB_HOST', DB_HOST),
+        configuracionBD('FRESHMARKET_DB_PORT', (string) DB_PORT),
+        configuracionBD('FRESHMARKET_DB_NAME', DB_NAME)
     );
 
     try {
         $conexion = new PDO(
             $dsn,
-            DB_USER,
-            DB_PASSWORD,
+            configuracionBD('FRESHMARKET_DB_USER', DB_USER),
+            configuracionBD('FRESHMARKET_DB_PASSWORD', DB_PASSWORD),
             [
                 PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
                 PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,

@@ -10,10 +10,25 @@ final class PedidoInvalido extends RuntimeException
 {
 }
 
+function importeEnCentimos($valor): ?int
+{
+    if (!is_string($valor) && !is_int($valor) && !is_float($valor)) {
+        return null;
+    }
+
+    $texto = (string) $valor;
+    if (!preg_match('/\A([0-9]{1,8})(?:\.([0-9]{1,2}))?\z/', $texto, $partes)) {
+        return null;
+    }
+
+    return (int) $partes[1] * 100 + (int) str_pad($partes[2] ?? '', 2, '0');
+}
+
 $datos = leerCuerpoJson();
-$clienteNombre = trim((string) ($datos['cliente_nombre'] ?? ''));
-$direccion = trim((string) ($datos['direccion'] ?? ''));
+$clienteNombre = is_string($datos['cliente_nombre'] ?? null) ? trim($datos['cliente_nombre']) : '';
+$direccion = is_string($datos['direccion'] ?? null) ? trim($datos['direccion']) : '';
 $lineasRecibidas = $datos['lineas'] ?? null;
+$totalRecibido = importeEnCentimos($datos['total'] ?? null);
 
 if ($clienteNombre === '' || strlen($clienteNombre) > 100) {
     responderJson(
@@ -35,7 +50,7 @@ if ($direccion === '' || strlen($direccion) > 200) {
     );
 }
 
-if (!is_array($lineasRecibidas) || $lineasRecibidas === []) {
+if (!is_array($lineasRecibidas) || !array_is_list($lineasRecibidas) || $lineasRecibidas === []) {
     responderJson(
         [
             'estado' => 'error',
@@ -45,8 +60,17 @@ if (!is_array($lineasRecibidas) || $lineasRecibidas === []) {
     );
 }
 
-// Agrupa productos repetidos para respetar la clave única de lineas_pedido.
-$cantidadesPorProducto = [];
+if ($totalRecibido === null) {
+    responderJson(
+        [
+            'estado' => 'error',
+            'mensaje' => 'El total es obligatorio y debe tener como máximo dos decimales.',
+        ],
+        422
+    );
+}
+
+$lineasPorProducto = [];
 foreach ($lineasRecibidas as $linea) {
     if (!is_array($linea)) {
         responderJson(
@@ -66,21 +90,39 @@ foreach ($lineasRecibidas as $linea) {
     $cantidad = filter_var(
         $linea['cantidad'] ?? null,
         FILTER_VALIDATE_INT,
-        ['options' => ['min_range' => 1]]
+        ['options' => ['min_range' => 1, 'max_range' => 4294967295]]
     );
+    $precioUnitario = importeEnCentimos($linea['precio_unitario'] ?? null);
 
-    if ($productoId === false || $cantidad === false) {
+    if ($productoId === false || $cantidad === false || $precioUnitario === null
+        || is_bool($linea['producto_id'] ?? null) || is_bool($linea['cantidad'] ?? null)) {
         responderJson(
             [
                 'estado' => 'error',
-                'mensaje' => 'producto_id y cantidad deben ser enteros positivos.',
+                'mensaje' => 'Cada línea requiere producto_id y cantidad positivos y un precio_unitario válido.',
             ],
             422
         );
     }
 
-    $cantidadesPorProducto[$productoId] =
-        ($cantidadesPorProducto[$productoId] ?? 0) + $cantidad;
+    if (isset($lineasPorProducto[$productoId])) {
+        if ($lineasPorProducto[$productoId]['precio'] !== $precioUnitario
+            || $cantidad > 4294967295 - $lineasPorProducto[$productoId]['cantidad']) {
+            responderJson(
+                [
+                    'estado' => 'error',
+                    'mensaje' => 'Las líneas repetidas tienen precios distintos o una cantidad demasiado grande.',
+                ],
+                422
+            );
+        }
+        $lineasPorProducto[$productoId]['cantidad'] += $cantidad;
+    } else {
+        $lineasPorProducto[$productoId] = [
+            'cantidad' => $cantidad,
+            'precio' => $precioUnitario,
+        ];
+    }
 }
 
 $conexion = obtenerConexion();
@@ -96,9 +138,12 @@ try {
     );
 
     $productosDelPedido = [];
-    $totalCentimos = 0;
+    $baseCentimos = 0;
 
-    foreach ($cantidadesPorProducto as $productoId => $cantidad) {
+    // Bloquea los productos siempre en el mismo orden para reducir interbloqueos.
+    ksort($lineasPorProducto, SORT_NUMERIC);
+    foreach ($lineasPorProducto as $productoId => $linea) {
+        $cantidad = $linea['cantidad'];
         $consultarProducto->execute(['producto_id' => $productoId]);
         $producto = $consultarProducto->fetch();
 
@@ -112,23 +157,35 @@ try {
             );
         }
 
-        $precioCentimos = (int) round(((float) $producto['precio']) * 100);
-        $totalCentimos += $precioCentimos * $cantidad;
+        $precioCentimos = importeEnCentimos($producto['precio']);
+        if ($precioCentimos === null) {
+            throw new RuntimeException('Precio de producto inválido en la base de datos.');
+        }
+        if ($precioCentimos !== $linea['precio']) {
+            throw new PedidoInvalido('El precio de ' . $producto['nombre'] . ' ha cambiado.');
+        }
+        if ($precioCentimos > 0 && $cantidad > intdiv(9999999999 - $baseCentimos, $precioCentimos)) {
+            throw new PedidoInvalido('El importe del pedido es demasiado grande.');
+        }
+        $baseCentimos += $precioCentimos * $cantidad;
         $productosDelPedido[] = [
             'id' => (int) $productoId,
             'cantidad' => $cantidad,
-            'precio' => number_format($precioCentimos / 100, 2, '.', ''),
+            'precio' => $producto['precio'],
         ];
     }
 
+    $ivaCentimos = intdiv($baseCentimos + 5, 10);
+    $totalCentimos = $baseCentimos + $ivaCentimos;
+    if ($totalCentimos > 9999999999) {
+        throw new PedidoInvalido('El importe del pedido es demasiado grande.');
+    }
     $total = number_format($totalCentimos / 100, 2, '.', '');
 
-    if (array_key_exists('total', $datos)) {
-        if (!is_numeric($datos['total']) || abs((float) $datos['total'] - (float) $total) > 0.01) {
-            throw new PedidoInvalido(
-                'El total enviado no coincide con los precios actuales del catálogo.'
-            );
-        }
+    if ($totalRecibido !== $totalCentimos) {
+        throw new PedidoInvalido(
+            'El total enviado no coincide con los precios actuales y el IVA.'
+        );
     }
 
     $insertarPedido = $conexion->prepare(

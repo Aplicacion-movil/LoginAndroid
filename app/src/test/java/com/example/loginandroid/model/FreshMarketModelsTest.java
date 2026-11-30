@@ -24,7 +24,7 @@ public class FreshMarketModelsTest {
     }
 
     @Test
-    public void pedidoSumaElTotalDeSusItems() {
+    public void pedidoCalculaBaseIvaYTotal() {
         Producto segundoProducto = new Producto(
                 2,
                 producto.getNombre(),
@@ -42,6 +42,31 @@ public class FreshMarketModelsTest {
                 )
         );
 
-        assertEquals(5.19, pedido.getTotal(), 0.001);
+        assertEquals(5.19, pedido.getBase(), 0.001);
+        assertEquals(0.52, pedido.getIva(), 0.001);
+        assertEquals(5.71, pedido.getTotal(), 0.001);
+    }
+
+    @Test
+    public void pedidoRedondeaElIvaSobreLaBaseTotal() {
+        Producto productoBarato = new Producto(
+                3, "Producto", "Prueba", 0.05, "https://example.com/producto.png", 8
+        );
+        Pedido pedido = new Pedido(
+                "Cliente", "Dirección",
+                Arrays.asList(new ItemCarrito(productoBarato, 1))
+        );
+
+        assertEquals(0.05, pedido.getBase(), 0.001);
+        assertEquals(0.01, pedido.getIva(), 0.001);
+        assertEquals(0.06, pedido.getTotal(), 0.001);
+
+        Pedido dosItems = new Pedido(
+                "Cliente", "Dirección",
+                Arrays.asList(new ItemCarrito(productoBarato, 2))
+        );
+        assertEquals(0.10, dosItems.getBase(), 0.001);
+        assertEquals(0.01, dosItems.getIva(), 0.001);
+        assertEquals(0.11, dosItems.getTotal(), 0.001);
     }
 }
