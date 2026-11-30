@@ -7,44 +7,36 @@ import java.util.Objects;
 
 /** Datos necesarios para confirmar un pedido. */
 public final class Pedido {
-    private final Long id;
-    private final String clienteNombre;
-    private final String direccion;
-    private final List<ItemCarrito> items;
+    private final long orderID;
+    private final String clientName;
+    private final String address;
+    private final List<Producto> items;
 
-    public Pedido(String clienteNombre, String direccion, List<ItemCarrito> items) {
-        this(null, clienteNombre, direccion, items);
-    }
-
-    public Pedido(Long id, String clienteNombre, String direccion, List<ItemCarrito> items) {
-        this.id = id;
-        this.clienteNombre = clienteNombre;
-        this.direccion = direccion;
+    public Pedido(long id, String clientName, String address, List<Producto> items) {
+        this.orderID = id;
+        this.clientName = clientName;
+        this.address = address;
         this.items = Collections.unmodifiableList(new ArrayList<>(items));
     }
 
-    public Long getId() {
-        return id;
+    public long getId() {
+        return orderID;
     }
 
-    public String getClienteNombre() {
-        return clienteNombre;
+    public String getClientName() {
+        return clientName;
     }
 
-    public String getDireccion() {
-        return direccion;
+    public String getDAddress() {
+        return address;
     }
 
-    public List<ItemCarrito> getItems() {
+    public List<Producto> getItems() {
         return items;
     }
 
-    public double getTotal() {
-        double total = 0;
-        for (ItemCarrito item : items) {
-            total += item.getSubtotal();
-        }
-        return total;
+    public double getSize() {
+        return items.size();
     }
 
     @Override
@@ -56,14 +48,14 @@ public final class Pedido {
             return false;
         }
         Pedido pedido = (Pedido) object;
-        return Objects.equals(id, pedido.id)
-                && Objects.equals(clienteNombre, pedido.clienteNombre)
-                && Objects.equals(direccion, pedido.direccion)
+        return Objects.equals(orderID, pedido.orderID)
+                && Objects.equals(clientName, pedido.clientName)
+                && Objects.equals(address, pedido.address)
                 && Objects.equals(items, pedido.items);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, clienteNombre, direccion, items);
+        return Objects.hash(orderID, clientName, address, items);
     }
 }

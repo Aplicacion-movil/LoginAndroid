@@ -3,92 +3,48 @@ package com.example.loginandroid.model;
 import java.util.Objects;
 
 /** Producto disponible en el catálogo de FreshMarket. */
-public final class Producto {
-    private final long id;
-    private final String nombre;
-    private final String categoria;
-    private final double precio;
-    private final String imagenUrl;
-    private final int stock;
-    private final boolean favorito;
+public class Producto {
+    private long id;
 
-    public Producto(
-            long id,
-            String nombre,
-            String categoria,
-            double precio,
-            String imagenUrl,
-            int stock
-    ) {
-        this(id, nombre, categoria, precio, imagenUrl, stock, false);
-    }
+    private long productID;
 
-    public Producto(
-            long id,
-            String nombre,
-            String categoria,
-            double precio,
-            String imagenUrl,
-            int stock,
-            boolean favorito
-    ) {
+    private String name;
+
+    private double price;
+
+    private int quantity;
+
+    private String image;
+
+    public Producto(long id, long productID, String name, double price, int quantity, String image) {
         this.id = id;
-        this.nombre = nombre;
-        this.categoria = categoria;
-        this.precio = precio;
-        this.imagenUrl = imagenUrl;
-        this.stock = stock;
-        this.favorito = favorito;
+        this.productID = productID;
+        this.name = name;
+        this.price = price;
+        this.quantity = quantity;
+        this.image = image;
     }
 
     public long getId() {
         return id;
     }
 
-    public String getNombre() {
-        return nombre;
+    public long getProductId() {
+        return productID;
     }
 
-    public String getCategoria() {
-        return categoria;
+    public String getName() {
+        return name;
     }
 
-    public double getPrecio() {
-        return precio;
-    }
+    public double getPrice() {return price;}
 
-    public String getImagenUrl() {
-        return imagenUrl;
-    }
+    public int getQuantity() {return quantity;}
 
-    public int getStock() {
-        return stock;
-    }
-
-    public boolean esFavorito() {
-        return favorito;
-    }
-
-    @Override
-    public boolean equals(Object object) {
-        if (this == object) {
-            return true;
-        }
-        if (!(object instanceof Producto)) {
-            return false;
-        }
-        Producto producto = (Producto) object;
-        return id == producto.id
-                && Double.compare(precio, producto.precio) == 0
-                && stock == producto.stock
-                && favorito == producto.favorito
-                && Objects.equals(nombre, producto.nombre)
-                && Objects.equals(categoria, producto.categoria)
-                && Objects.equals(imagenUrl, producto.imagenUrl);
-    }
+    public String getImage() {return image;}
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, nombre, categoria, precio, imagenUrl, stock, favorito);
+        return Objects.hash(id, productID, name, price, quantity, image);
     }
 }

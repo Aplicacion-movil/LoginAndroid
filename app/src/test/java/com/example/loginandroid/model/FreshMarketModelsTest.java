@@ -9,11 +9,11 @@ import org.junit.Test;
 public class FreshMarketModelsTest {
     private final Producto producto = new Producto(
             1,
+            1,
             "Leche",
-            "Lácteos",
-            1.15,
-            "https://example.com/leche.png",
-            8
+            5.2f,
+            10,
+            "https://example.com/leche.png"
     );
 
     @Test
@@ -27,14 +27,15 @@ public class FreshMarketModelsTest {
     public void pedidoSumaElTotalDeSusItems() {
         Producto segundoProducto = new Producto(
                 2,
-                producto.getNombre(),
-                producto.getCategoria(),
-                2.89,
-                producto.getImagenUrl(),
-                producto.getStock()
+                2,
+                producto.getName(),
+                producto.getPrice(),
+                10,
+                producto.getImage()
         );
         Pedido pedido = new Pedido(
-                "Laura Martínez",
+                1,
+                "Laura",
                 "Calle Mayor 14",
                 Arrays.asList(
                         new ItemCarrito(producto, 2),
@@ -42,6 +43,6 @@ public class FreshMarketModelsTest {
                 )
         );
 
-        assertEquals(5.19, pedido.getTotal(), 0.001);
+        assertEquals(5.19, pedido.getSize(), 0.001);
     }
 }
