@@ -6,8 +6,7 @@ FreshMarket es la base de una aplicación Android para consultar un catálogo de
 
 - Android Studio compatible con Android Gradle Plugin 9.4.1.
 - Android SDK 37 instalado.
-- JDK 25 (verificado con 25.0.3) para ejecutar Gradle; el código fuente mantiene compatibilidad con Java 11.
-- Kotlin 2.3.21, integrado en el entorno de compilación del proyecto.
+- JDK 25 (verificado con 25.0.3) para ejecutar Gradle; el código fuente está escrito en Java y mantiene compatibilidad con Java 11.
 - Gradle 9.6.0, proporcionado por el Wrapper del repositorio.
 
 Configuración Android del módulo `app`:
@@ -19,7 +18,7 @@ Configuración Android del módulo `app`:
 | `compileSdk` | 37 |
 | Android Gradle Plugin | 9.4.1 |
 | Gradle Wrapper | 9.6.0 |
-| Kotlin | 2.3.21 |
+| Lenguaje de la aplicación | Java 11 |
 
 ## Compilar y ejecutar
 
@@ -47,6 +46,8 @@ El código se organiza bajo `app/src/main/java/com/example/loginandroid`:
 - `network`: configuración inicial del cliente de red.
 
 La interfaz usa Material Design, `ConstraintLayout`, recursos vectoriales y textos externalizados en `res/values/strings.xml`.
+
+Todo el código de la aplicación y de las pruebas está escrito en Java. Los scripts de compilación utilizan la sintaxis Groovy de Gradle (`build.gradle` y `settings.gradle`).
 
 ## Conexión local futura
 

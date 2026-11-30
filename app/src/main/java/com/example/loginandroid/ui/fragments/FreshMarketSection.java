@@ -1,8 +1,8 @@
-package com.example.loginandroid.ui.fragments
+package com.example.loginandroid.ui.fragments;
 
 /** Destinos principales que alojará MainActivity mediante fragments. */
-enum class FreshMarketSection {
+public enum FreshMarketSection {
     CATALOGO,
     CARRITO,
-    PEDIDOS,
+    PEDIDOS
 }
