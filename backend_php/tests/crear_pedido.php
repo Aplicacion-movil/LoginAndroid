@@ -9,11 +9,11 @@ function comprobar(bool $condicion, string $mensaje): void
     }
 }
 
-function peticion(string $url, string $json): array
+function peticion(string $url, string $json = '', string $metodo = 'POST'): array
 {
     $contexto = stream_context_create([
         'http' => [
-            'method' => 'POST',
+            'method' => $metodo,
             'header' => "Content-Type: application/json\r\n",
             'content' => $json,
             'ignore_errors' => true,
@@ -25,7 +25,7 @@ function peticion(string $url, string $json): array
     comprobar(isset($http_response_header[0]), 'Falta el estado HTTP.');
     preg_match('/\s(\d{3})\s/', $http_response_header[0], $estado);
     $cuerpo = json_decode($respuesta, true, 512, JSON_THROW_ON_ERROR);
-    return [(int) ($estado[1] ?? 0), $cuerpo];
+    return [(int) ($estado[1] ?? 0), $cuerpo, $http_response_header];
 }
 
 function enviar(string $url, array $pedido): array
@@ -56,6 +56,9 @@ $conexion = new PDO(
 $servidor = null;
 $tuberias = [];
 $creada = false;
+$exito = false;
+$registro = tempnam(sys_get_temp_dir(), 'freshmarket_test_');
+comprobar($registro !== false, 'No se pudo crear el registro del servidor de prueba.');
 
 try {
     $conexion->exec("CREATE DATABASE `$nombre` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
@@ -78,7 +81,7 @@ try {
     $entorno['FRESHMARKET_DB_PASSWORD'] = $clave;
     $servidor = proc_open(
         [PHP_BINARY, '-S', $direccion, '-t', dirname(__DIR__)],
-        [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
+        [0 => ['pipe', 'r'], 1 => ['file', $registro, 'a'], 2 => ['file', $registro, 'a']],
         $tuberias,
         null,
         $entorno
@@ -98,6 +101,15 @@ try {
     }
     comprobar($conectado, 'El servidor de prueba no arrancó.');
     $url = 'http://' . $direccion . '/crear_pedido.php';
+    $urlHistorial = 'http://' . $direccion . '/historial_pedidos.php';
+
+    [$codigo, $historial, $cabeceras] = peticion($urlHistorial, '', 'GET');
+    comprobar($codigo === 200 && $historial['estado'] === 'ok'
+        && $historial['total'] === 0 && $historial['pedidos'] === [], 'El historial vacío no es válido.');
+    comprobar(
+        in_array('Content-Type: application/json; charset=UTF-8', $cabeceras, true),
+        'El historial debe devolver el tipo de contenido JSON.'
+    );
 
     $pedido = [
         'cliente_nombre' => 'Cliente de prueba',
@@ -133,10 +145,43 @@ try {
     [$codigo, $cuerpo] = enviar($url, $pedido);
     comprobar($codigo === 201 && $cuerpo['estado'] === 'ok' && $cuerpo['pedido_id'] > 0, 'Falló el pedido válido.');
     comprobar((float) $cuerpo['total'] === 5.71, 'El total con IVA no es correcto.');
+    $primerPedidoId = (int) $cuerpo['pedido_id'];
     $despues = instantanea($conexion);
     comprobar($despues[0] === 1 && $despues[1] === 2, 'No se guardaron el pedido y sus líneas.');
     comprobar((int) $despues[2][0]['stock'] === 38 && (int) $despues[2][1]['stock'] === 24, 'El stock no se descontó correctamente.');
     comprobar((float) $conexion->query('SELECT total FROM pedidos')->fetchColumn() === 5.71, 'El total guardado no es correcto.');
+
+    [$codigo, $historial] = peticion($urlHistorial, '', 'GET');
+    comprobar($codigo === 200 && $historial['estado'] === 'ok' && $historial['total'] === 1, 'No aparece el pedido creado.');
+    $registrado = $historial['pedidos'][0];
+    $fechaGuardada = $conexion->query('SELECT fecha_pedido FROM pedidos')->fetchColumn();
+    comprobar($registrado['id'] === $primerPedidoId
+        && $registrado['fecha_pedido'] === $fechaGuardada
+        && $registrado['cliente_nombre'] === $pedido['cliente_nombre']
+        && $registrado['direccion'] === $pedido['direccion']
+        && $registrado['numero_articulos'] === 3
+        && (float) $registrado['total'] === 5.71, 'Los datos del pedido en el historial no coinciden.');
+    comprobar(count($registrado['lineas']) === 2, 'El historial no incluye todas las líneas.');
+    $primeraLinea = $registrado['lineas'][0];
+    $segundaLinea = $registrado['lineas'][1];
+    comprobar($primeraLinea['id'] > 0 && $primeraLinea['producto_id'] === 1
+        && $primeraLinea['producto_nombre'] === 'Leche entera 1 L'
+        && $primeraLinea['cantidad'] === 2 && (float) $primeraLinea['precio_unitario'] === 1.15
+        && (float) $primeraLinea['subtotal'] === 2.30 && $primeraLinea['imagen_url'] !== '',
+        'La primera línea del historial no coincide.');
+    comprobar($segundaLinea['id'] > 0 && $segundaLinea['producto_id'] === 2
+        && $segundaLinea['producto_nombre'] === 'Yogur natural pack 4'
+        && $segundaLinea['cantidad'] === 1 && (float) $segundaLinea['precio_unitario'] === 2.89
+        && (float) $segundaLinea['subtotal'] === 2.89, 'La segunda línea del historial no coincide.');
+    [$codigo, $filtrado] = peticion($urlHistorial . '?cliente=prueba', '', 'GET');
+    comprobar($codigo === 200 && $filtrado['total'] === 1
+        && $filtrado['pedidos'][0]['id'] === $primerPedidoId, 'El filtro no encuentra al cliente.');
+    [$codigo, $filtrado] = peticion($urlHistorial . '?cliente=inexistente', '', 'GET');
+    comprobar($codigo === 200 && $filtrado['total'] === 0 && $filtrado['pedidos'] === [], 'El filtro de cliente no funciona.');
+    [$codigo, $errorFiltro] = peticion($urlHistorial . '?cliente%5B%5D=valor', '', 'GET');
+    comprobar($codigo === 400 && $errorFiltro['estado'] === 'error', 'El filtro inválido debe devolver un error controlado.');
+    [$codigo, $errorMetodo] = peticion($urlHistorial);
+    comprobar($codigo === 405 && $errorMetodo['estado'] === 'error', 'El historial debe rechazar métodos distintos de GET.');
 
     $conexion->exec("CREATE TRIGGER fallar_linea BEFORE INSERT ON lineas_pedido FOR EACH ROW
         BEGIN IF NEW.producto_id = 2 THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'fallo de prueba'; END IF; END");
@@ -153,6 +198,7 @@ try {
     [$codigo, $cuerpo] = enviar($url, $pedido);
     comprobar($codigo === 201, 'No se aceptaron las líneas repetidas.');
     $id = (int) $cuerpo['pedido_id'];
+    $pedidoDuplicadoId = $id;
     $consulta = $conexion->prepare('SELECT cantidad FROM lineas_pedido WHERE pedido_id = ?');
     $consulta->execute([$id]);
     $cantidades = $consulta->fetchAll(PDO::FETCH_COLUMN);
@@ -163,11 +209,36 @@ try {
     $pedido['lineas'] = [['producto_id' => 1, 'cantidad' => 1, 'precio_unitario' => 0.05]];
     [$codigo, $cuerpo] = enviar($url, $pedido);
     comprobar($codigo === 201 && (float) $cuerpo['total'] === 0.06, 'No se redondeó el IVA de medio céntimo.');
+    $pedidoRedondeadoId = (int) $cuerpo['pedido_id'];
     $pedido['total'] = 0.11;
     $pedido['lineas'][0]['cantidad'] = 2;
     [$codigo, $cuerpo] = enviar($url, $pedido);
     comprobar($codigo === 201 && (float) $cuerpo['total'] === 0.11, 'El IVA debe redondearse sobre la base total.');
-    echo "Pruebas de creación de pedidos superadas.\n";
+    $ultimoPedidoId = (int) $cuerpo['pedido_id'];
+
+    $actualizarFecha = $conexion->prepare('UPDATE pedidos SET fecha_pedido = ? WHERE id = ?');
+    $actualizarFecha->execute(['2025-01-03 12:00:00', $primerPedidoId]);
+    $actualizarFecha->execute(['2025-01-02 12:00:00', $pedidoDuplicadoId]);
+    $actualizarFecha->execute(['2025-01-02 12:00:00', $pedidoRedondeadoId]);
+    $actualizarFecha->execute(['2025-01-01 12:00:00', $ultimoPedidoId]);
+    [$codigo, $historial] = peticion($urlHistorial, '', 'GET');
+    comprobar($codigo === 200 && array_column($historial['pedidos'], 'id') === [
+        $primerPedidoId, $pedidoRedondeadoId, $pedidoDuplicadoId, $ultimoPedidoId,
+    ], 'El historial no está ordenado por fecha e ID descendentes.');
+    comprobar($historial['pedidos'][2]['numero_articulos'] === 2
+        && count($historial['pedidos'][2]['lineas']) === 1,
+        'El número de artículos debe contar unidades, no líneas.');
+    comprobar((float) $historial['pedidos'][0]['lineas'][0]['precio_unitario'] === 1.15,
+        'El historial debe conservar el precio del pedido, no el precio actual.');
+
+    $conexion->exec('RENAME TABLE pedidos TO pedidos_temporal');
+    [$codigo, $errorBase] = peticion($urlHistorial, '', 'GET');
+    comprobar($codigo === 500 && $errorBase['estado'] === 'error'
+        && $errorBase['mensaje'] === 'No se pudo obtener el historial de pedidos.',
+        'Un fallo de consulta debe devolver un error controlado.');
+    $conexion->exec('RENAME TABLE pedidos_temporal TO pedidos');
+    echo "Pruebas de creación e historial de pedidos superadas.\n";
+    $exito = true;
 } finally {
     if (is_resource($servidor)) {
         proc_terminate($servidor);
@@ -176,6 +247,13 @@ try {
         }
         proc_close($servidor);
     }
+    if (!$exito) {
+        $contenidoRegistro = file_get_contents($registro);
+        if ($contenidoRegistro !== false) {
+            fwrite(STDERR, $contenidoRegistro);
+        }
+    }
+    unlink($registro);
     if ($creada) {
         $conexion->exec("DROP DATABASE `$nombre`");
     }

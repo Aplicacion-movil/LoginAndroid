@@ -6,7 +6,17 @@ require_once __DIR__ . '/conexion.php';
 
 exigirMetodo('GET');
 
-$cliente = trim((string) ($_GET['cliente'] ?? ''));
+$clienteRecibido = $_GET['cliente'] ?? '';
+if (!is_string($clienteRecibido)) {
+    responderJson(
+        [
+            'estado' => 'error',
+            'mensaje' => 'El filtro de cliente debe ser texto.',
+        ],
+        400
+    );
+}
+$cliente = trim($clienteRecibido);
 $condicion = '';
 $parametros = [];
 
@@ -52,6 +62,7 @@ try {
                 'direccion' => $fila['direccion'],
                 'total' => (float) $fila['total'],
                 'fecha_pedido' => $fila['fecha_pedido'],
+                'numero_articulos' => 0,
                 'lineas' => [],
             ];
         }
@@ -59,6 +70,7 @@ try {
         if ($fila['linea_id'] !== null) {
             $cantidad = (int) $fila['cantidad'];
             $precioUnitario = (float) $fila['precio_unitario'];
+            $pedidos[$pedidoId]['numero_articulos'] += $cantidad;
             $pedidos[$pedidoId]['lineas'][] = [
                 'id' => (int) $fila['linea_id'],
                 'producto_id' => (int) $fila['producto_id'],
