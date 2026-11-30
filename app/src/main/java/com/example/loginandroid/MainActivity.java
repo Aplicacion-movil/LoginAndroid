@@ -1,5 +1,8 @@
 package com.example.loginandroid;
 
+import com.example.loginandroid.database.LocalBasketDDBBHandler;
+;
+
 import android.os.Bundle;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -20,5 +23,10 @@ public class MainActivity extends AppCompatActivity {
             view.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+
+        //this.deleteDatabase(LocalCestDDBBHandler.DB_NAME);
+        LocalBasketDDBBHandler lbdbh = new LocalBasketDDBBHandler(MainActivity.this);
+        lbdbh.addNewItem(0, "test", 10.0f, 1, "img");
+        lbdbh.getItems();
     }
 }

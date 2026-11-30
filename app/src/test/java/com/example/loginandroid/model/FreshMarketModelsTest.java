@@ -17,13 +17,6 @@ public class FreshMarketModelsTest {
     );
 
     @Test
-    public void itemCarritoCalculaSubtotalSegunCantidad() {
-        ItemCarrito item = new ItemCarrito(producto, 2);
-
-        assertEquals(2.30, item.getSubtotal(), 0.001);
-    }
-
-    @Test
     public void pedidoSumaElTotalDeSusItems() {
         Producto segundoProducto = new Producto(
                 2,
@@ -33,13 +26,14 @@ public class FreshMarketModelsTest {
                 10,
                 producto.getImage()
         );
+
         Pedido pedido = new Pedido(
                 1,
                 "Laura",
                 "Calle Mayor 14",
                 Arrays.asList(
-                        new ItemCarrito(producto, 2),
-                        new ItemCarrito(segundoProducto, 1)
+                        producto,
+                        segundoProducto
                 )
         );
 
