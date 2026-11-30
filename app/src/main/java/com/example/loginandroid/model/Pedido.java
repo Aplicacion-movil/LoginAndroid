@@ -1,5 +1,7 @@
 package com.example.loginandroid.model;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -39,12 +41,27 @@ public final class Pedido {
         return items;
     }
 
-    public double getTotal() {
-        double total = 0;
+    private BigDecimal calcularBase() {
+        BigDecimal base = BigDecimal.ZERO;
         for (ItemCarrito item : items) {
-            total += item.getSubtotal();
+            BigDecimal precio = BigDecimal.valueOf(item.getProducto().getPrecio())
+                    .setScale(2, RoundingMode.HALF_UP);
+            base = base.add(precio.multiply(BigDecimal.valueOf(item.getCantidad())));
         }
-        return total;
+        return base;
+    }
+
+    public double getBase() {
+        return calcularBase().doubleValue();
+    }
+
+    public double getIva() {
+        return calcularBase().movePointLeft(1).setScale(2, RoundingMode.HALF_UP).doubleValue();
+    }
+
+    public double getTotal() {
+        BigDecimal base = calcularBase();
+        return base.add(base.movePointLeft(1).setScale(2, RoundingMode.HALF_UP)).doubleValue();
     }
 
     @Override

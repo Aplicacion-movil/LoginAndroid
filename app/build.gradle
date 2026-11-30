@@ -4,6 +4,8 @@ plugins {
 
 android {
     namespace = "com.example.loginandroid"
+    enableKotlin = false
+
     compileSdk {
         version = release(37)
     }

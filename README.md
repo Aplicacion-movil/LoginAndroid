@@ -52,3 +52,102 @@ Todo el código de la aplicación y de las pruebas está escrito en Java. Los sc
 ## Conexión local futura
 
 La URL inicial para el emulador es `http://10.0.2.2/freshmarket_api/`, porque `localhost` dentro del emulador apunta al propio dispositivo. Cuando se implemente la API, la dirección debe trasladarse a una configuración de compilación y no debe contener credenciales.
+
+## Backend PHP en XAMPP
+
+El backend requiere PHP 8.1 o superior con la extensión PDO MySQL y una base MySQL o MariaDB. Incluye los endpoints `productos.php`, `crear_pedido.php` e `historial_pedidos.php`, además del script importable `freshmarket_db.sql`.
+
+Importa `backend_php/freshmarket_db.sql` mediante phpMyAdmin o el cliente MySQL. El script añade 15 productos y está pensado para una base vacía: ejecutarlo de nuevo añade duplicados.
+
+La conexión se configura mediante variables de entorno disponibles para Apache. Si no están definidas, se utilizan estos valores locales de desarrollo:
+
+| Variable | Valor predeterminado |
+| --- | --- |
+| `FRESHMARKET_DB_HOST` | `127.0.0.1` |
+| `FRESHMARKET_DB_PORT` | `3307` |
+| `FRESHMARKET_DB_NAME` | `freshmarket_db` |
+| `FRESHMARKET_DB_USER` | `root` |
+| `FRESHMARKET_DB_PASSWORD` | Contraseña vacía |
+
+Configura estas variables fuera del repositorio y reinicia Apache para que las reciba. Ajusta especialmente el puerto al de tu instalación de XAMPP. No versiones contraseñas reales; fuera del entorno de desarrollo usa un usuario de base de datos con los permisos necesarios, no `root`.
+
+Por ejemplo, puedes añadir estas directivas a la configuración local de Apache o del virtual host, sustituyendo los valores por los de tu instalación:
+
+```apache
+SetEnv FRESHMARKET_DB_HOST 127.0.0.1
+SetEnv FRESHMARKET_DB_PORT 3307
+SetEnv FRESHMARKET_DB_NAME freshmarket_db
+SetEnv FRESHMARKET_DB_USER usuario_local
+SetEnv FRESHMARKET_DB_PASSWORD clave_local
+```
+
+Para desplegarlo desde PowerShell, con Apache y MySQL iniciados en XAMPP:
+
+```powershell
+New-Item -ItemType Directory -Force C:\xampp\htdocs\freshmarket_api
+Copy-Item .\backend_php\*.php C:\xampp\htdocs\freshmarket_api\ -Force
+```
+
+Comprueba después el catálogo en `http://localhost/freshmarket_api/productos.php`. La URL equivalente desde el emulador Android es `http://10.0.2.2/freshmarket_api/productos.php`.
+
+### Contrato del catálogo
+
+`GET /productos.php` devuelve solo productos con `stock > 0`, ordenados por categoría y nombre. Admite los parámetros opcionales `categoria` (coincidencia exacta) y `q` (búsqueda en nombre o descripción). Las respuestas tienen `Content-Type: application/json; charset=UTF-8`.
+
+Una respuesta correcta, incluida una lista vacía, tiene código HTTP 200 y esta estructura:
+
+```json
+{
+  "estado": "ok",
+  "total": 1,
+  "productos": [
+    {
+      "id": 1,
+      "nombre": "Leche entera 1 L",
+      "descripcion": "Leche entera de origen nacional.",
+      "categoria": "Lácteos",
+      "precio": 1.15,
+      "stock": 40,
+      "imagen_url": "https://placehold.co/600x400/146C43/FFFFFF/png?text=Leche+entera"
+    }
+  ]
+}
+```
+
+`total` es el número de resultados; sin coincidencias, es `0` y `productos` es `[]`. Un método no permitido devuelve HTTP 405 y un fallo de base de datos devuelve HTTP 500, ambos con `{"estado":"error","mensaje":"..."}` y sin detalles de conexión.
+
+Para comprobarlo, consulta el endpoint con datos y con un filtro sin coincidencias, por ejemplo `?q=producto-inexistente`. Para probar un catálogo realmente vacío o una base no disponible, utiliza una base y una configuración de conexión de prueba aisladas; no vacíes ni detengas la base de datos compartida.
+
+### Contrato de creación de pedidos
+
+`POST /crear_pedido.php` recibe `Content-Type: application/json` y, por ejemplo:
+
+```json
+{
+  "cliente_nombre": "Cliente",
+  "direccion": "Calle Mayor 14",
+  "total": 5.71,
+  "lineas": [
+    {"producto_id": 1, "cantidad": 2, "precio_unitario": 1.15},
+    {"producto_id": 2, "cantidad": 1, "precio_unitario": 2.89}
+  ]
+}
+```
+
+Los precios del catálogo y `precio_unitario` son importes **sin IVA**. Cliente y servidor calculan la base como la suma de precio unitario por cantidad; el IVA es el 10 % de la base, redondeado a céntimos hacia arriba cuando queda exactamente medio céntimo. El total es la base más ese IVA: en el ejemplo, base 5,19, IVA 0,52 y total 5,71. El modelo Android `Pedido` aplica la misma regla. Los importes enviados deben ser no negativos y tener como máximo dos decimales; el total debe coincidir exactamente con el calculado por el servidor. Las líneas repetidas para un mismo producto deben indicar el mismo precio y se agrupan.
+
+El servidor consulta y bloquea los productos, comprueba los precios y el stock y guarda el pedido, sus líneas y el descuento de stock en una sola transacción. En caso de fallo revierte la transacción. Una creación correcta devuelve HTTP 201:
+
+```json
+{"estado":"ok","mensaje":"Pedido creado correctamente.","pedido_id":1,"total":5.71}
+```
+
+Un JSON inválido devuelve HTTP 400; los datos inválidos, los precios o el total incorrectos, los productos inexistentes y el stock insuficiente devuelven HTTP 422. Un método no permitido devuelve HTTP 405 y un fallo de base de datos HTTP 500. Los errores tienen el formato `{"estado":"error","mensaje":"..."}`.
+
+Para ejecutar las pruebas de integración del pedido:
+
+```powershell
+C:\xampp\php\php.exe .\backend_php\tests\crear_pedido.php
+```
+
+Las pruebas usan las variables de conexión anteriores y necesitan permisos para crear y eliminar una base temporal, además de crear un trigger. Arrancan un servidor PHP local, comprueban pedidos válidos, errores y rollback tras un fallo de escritura, y eliminan la base temporal al terminar.
