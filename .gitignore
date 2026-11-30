@@ -1,15 +1,26 @@
+# Android Studio and local SDK configuration
+.idea/
 *.iml
-.gradle
-/local.properties
-/.idea/caches
-/.idea/libraries
-/.idea/modules.xml
-/.idea/workspace.xml
-/.idea/navEditor.xml
-/.idea/assetWizardSettings.xml
-.DS_Store
-/build
-/captures
-.externalNativeBuild
-.cxx
 local.properties
+
+# Gradle and build outputs
+.gradle/
+**/build/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Credentials and machine-local configuration
+.env
+*.jks
+*.keystore
+keystore.properties
+secrets.properties
+google-services.json
+
+# Operating-system files
+.DS_Store
+Thumbs.db
+
+# Temporary files generated while reviewing project documentation
+tmp/
