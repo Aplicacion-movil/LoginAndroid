@@ -1,6 +1,7 @@
 package com.example.loginandroid;
 
 import android.os.Bundle;
+import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
 
@@ -8,16 +9,20 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.recyclerview.widget.RecyclerView;
+
 import com.example.loginandroid.databinding.LocalBasketActivityBinding;
 
 import com.example.loginandroid.database.LocalBasketDDBBHandler;
 
 public class LocalBasketActivity extends AppCompatActivity {
+    TextView itemCountText = findViewById(R.id.itemsCount);
+    RecyclerView basketList = findViewById(R.id.basketItems);
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
-        setContentView(R.layout.local_basket_activity);
 
         LocalBasketActivityBinding binding = LocalBasketActivityBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
