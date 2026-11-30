@@ -150,4 +150,47 @@ Para ejecutar las pruebas de integración del pedido:
 C:\xampp\php\php.exe .\backend_php\tests\crear_pedido.php
 ```
 
-Las pruebas usan las variables de conexión anteriores y necesitan permisos para crear y eliminar una base temporal, además de crear un trigger. Arrancan un servidor PHP local, comprueban pedidos válidos, errores y rollback tras un fallo de escritura, y eliminan la base temporal al terminar.
+Las pruebas usan las variables de conexión anteriores y necesitan permisos para crear y eliminar una base temporal, además de crear un trigger. Arrancan un servidor PHP local, comprueban pedidos válidos, errores, rollback e historial, y eliminan la base temporal al terminar.
+
+### Contrato del historial de pedidos
+
+`GET /historial_pedidos.php` devuelve los pedidos ordenados por `fecha_pedido` descendente; si coinciden, se ordenan por ID descendente. El parámetro opcional `cliente` busca por nombre mediante coincidencia parcial. La respuesta tiene `Content-Type: application/json; charset=UTF-8` y código HTTP 200:
+
+```json
+{
+  "estado": "ok",
+  "total": 1,
+  "pedidos": [
+    {
+      "id": 1,
+      "cliente_nombre": "Cliente",
+      "direccion": "Calle Mayor 14",
+      "total": 5.71,
+      "fecha_pedido": "2025-01-03 12:00:00",
+      "numero_articulos": 3,
+      "lineas": [
+        {
+          "id": 1,
+          "producto_id": 1,
+          "producto_nombre": "Leche entera 1 L",
+          "cantidad": 2,
+          "precio_unitario": 1.15,
+          "subtotal": 2.30,
+          "imagen_url": "https://placehold.co/600x400/146C43/FFFFFF/png?text=Leche+entera"
+        },
+        {
+          "id": 2,
+          "producto_id": 2,
+          "producto_nombre": "Yogur natural pack 4",
+          "cantidad": 1,
+          "precio_unitario": 2.89,
+          "subtotal": 2.89,
+          "imagen_url": "https://placehold.co/600x400/146C43/FFFFFF/png?text=Yogur+natural"
+        }
+      ]
+    }
+  ]
+}
+```
+
+`total` en la respuesta es el número de pedidos. `numero_articulos` es la suma de las unidades de sus líneas, no el número de líneas. Los importes de las líneas son sin IVA y reflejan los precios guardados en el pedido; `subtotal` es precio unitario por cantidad y el `total` de cada pedido incluye el IVA. `fecha_pedido` es un `DATETIME` de MySQL en formato `AAAA-MM-DD HH:MM:SS`, sin información de zona horaria. Si no hay pedidos, se devuelve `{"estado":"ok","total":0,"pedidos":[]}`. Un filtro inválido devuelve HTTP 400, un método no permitido HTTP 405 y un fallo de base de datos HTTP 500, con `{"estado":"error","mensaje":"..."}`.
