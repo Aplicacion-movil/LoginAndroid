@@ -85,8 +85,10 @@ Para desplegarlo desde PowerShell, con Apache y MySQL iniciados en XAMPP:
 
 ```powershell
 New-Item -ItemType Directory -Force C:\xampp\htdocs\freshmarket_api
-Copy-Item .\backend_php\*.php C:\xampp\htdocs\freshmarket_api\ -Force
+Copy-Item -Path "C:\Users\YangpengNi\AndroidStudioProjects\LoginAndroid\backend_php\*.php" -Destination "C:\xampp\htdocs\freshmarket_api" -Force
 ```
+
+Adapta la ruta de origen si el proyecto está en otra ubicación.
 
 Comprueba después el catálogo en `http://localhost/freshmarket_api/productos.php`. La URL equivalente desde el emulador Android es `http://10.0.2.2/freshmarket_api/productos.php`.
 
