@@ -78,13 +78,13 @@ public class LocalBasketDDBBHandler extends SQLiteOpenHelper {
         if (cursorCourses.moveToFirst()) {
             do {
                 itemList.add(new Producto(
+                        cursorCourses.getLong(0),
                         cursorCourses.getLong(1),
-                        cursorCourses.getLong(4),
                         cursorCourses.getString(2),
                         cursorCourses.getFloat(3),
                         cursorCourses.getInt(4),
                         cursorCourses.getString(5)
-                        ));
+                ));
             } while (cursorCourses.moveToNext());
         }
 

@@ -47,4 +47,9 @@ public class Producto {
     public int hashCode() {
         return Objects.hash(id, productID, name, price, quantity, image);
     }
+
+    @Override
+    public String toString() {
+        return productID + " -> " + name + " - " + price + "€ (" + quantity + " ud.) " + image;
+    }
 }
