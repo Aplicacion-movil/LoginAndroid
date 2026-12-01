@@ -41,13 +41,14 @@ public final class Pedido {
 
     @Override
     public boolean equals(Object object) {
-        if (this == object) {
+        if (this == object)
             return true;
-        }
-        if (!(object instanceof Pedido)) {
+
+        if (!(object instanceof Pedido))
             return false;
-        }
+
         Pedido pedido = (Pedido) object;
+
         return Objects.equals(orderID, pedido.orderID)
                 && Objects.equals(clientName, pedido.clientName)
                 && Objects.equals(address, pedido.address)

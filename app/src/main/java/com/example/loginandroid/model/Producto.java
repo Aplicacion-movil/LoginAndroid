@@ -4,17 +4,17 @@ import java.util.Objects;
 
 /** Producto disponible en el catálogo de FreshMarket. */
 public class Producto {
-    private long id;
+    private final long id;
 
-    private long productID;
+    private final long productID;
 
-    private String name;
+    private final String name;
 
-    private double price;
+    private final double price;
 
-    private int quantity;
+    private final int quantity;
 
-    private String image;
+    private final String image;
 
     public Producto(long id, long productID, String name, double price, int quantity, String image) {
         this.id = id;
@@ -37,11 +37,17 @@ public class Producto {
         return name;
     }
 
-    public double getPrice() {return price;}
+    public double getPrice() {
+        return price;
+    }
 
-    public int getQuantity() {return quantity;}
+    public int getQuantity() {
+        return quantity;
+    }
 
-    public String getImage() {return image;}
+    public String getImage() {
+        return image;
+    }
 
     @Override
     public int hashCode() {
