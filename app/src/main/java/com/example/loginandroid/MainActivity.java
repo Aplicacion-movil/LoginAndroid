@@ -21,8 +21,5 @@ public class MainActivity extends AppCompatActivity {
             view.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
-
-        Intent intent = new Intent(MainActivity.this, LocalBasketActivity.class);
-        startActivity(intent);
     }
 }

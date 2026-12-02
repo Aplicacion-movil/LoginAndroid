@@ -41,14 +41,16 @@
 
         <ListView
             android:id="@+id/basketItems"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
+            android:layout_width="379dp"
+            android:layout_height="412dp"
             android:layout_marginTop="12dp"
             app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintHorizontal_bias="1.0"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/itemsCount"
+            app:layout_constraintVertical_bias="0.0"
             tools:listitem="@android:layout/simple_list_item_2" />
 
         <TextView
@@ -63,16 +65,24 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/itemsCount" />
 
+        <Button
+            android:id="@+id/fab"
+            android:layout_width="55dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="468dp"
+            android:layout_marginEnd="16dp"
+            android:text="+"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
     </androidx.constraintlayout.widget.ConstraintLayout>
 
-    <com.google.android.material.floatingactionbutton.FloatingActionButton
-        android:id="@+id/fab"
+    <androidx.fragment.app.FragmentContainerView
+        android:id="@+id/fragmentContainerView"
+        android:name="com.example.loginandroid.bottomMenu"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_gravity="bottom|end"
-        android:layout_marginEnd="@dimen/fab_margin"
-        android:layout_marginBottom="16dp"
-        android:contentDescription="@string/fab_add_item"
-        app:srcCompat="@android:drawable/ic_input_add" />
+        app:layout_anchor="@+id/contentContainer"
+        app:layout_anchorGravity="bottom|center" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>
