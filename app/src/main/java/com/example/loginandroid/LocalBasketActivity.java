@@ -50,7 +50,7 @@ public class LocalBasketActivity extends AppCompatActivity {
 
             List<Producto> products = lbdbh.getItems();
             basketList.setLayoutManager(new LinearLayoutManager(this));
-            ProductAdapter adapter = new ProductAdapter(products);
+            ProductAdapter adapter = new ProductAdapter(this, products);
 
             itemCountText.setText("Total de productos: " + products.size());
             basketList.setAdapter(adapter);
