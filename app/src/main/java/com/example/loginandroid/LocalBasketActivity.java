@@ -1,8 +1,6 @@
 package com.example.loginandroid;
 
 import android.os.Bundle;
-import android.widget.ArrayAdapter;
-import android.widget.ListView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -11,17 +9,20 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.loginandroid.database.LocalBasketDDBBHandler;
 import com.example.loginandroid.databinding.LocalBasketActivityBinding;
 import com.example.loginandroid.model.Producto;
+import com.example.loginandroid.model.adapters.ProductAdapter;
 
 import java.util.List;
 
 public class LocalBasketActivity extends AppCompatActivity {
     private LocalBasketActivityBinding binding;
     private TextView itemCountText;
-    private ListView basketList;
+    private RecyclerView basketList;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -48,7 +49,8 @@ public class LocalBasketActivity extends AppCompatActivity {
             lbdbh.insertItem(1, "test2", 11.0f, 7, "img");
 
             List<Producto> products = lbdbh.getItems();
-            ArrayAdapter<Producto> adapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, products);
+            basketList.setLayoutManager(new LinearLayoutManager(this));
+            ProductAdapter adapter = new ProductAdapter(products);
 
             itemCountText.setText("Total de productos: " + products.size());
             basketList.setAdapter(adapter);
