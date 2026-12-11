@@ -3,4 +3,18 @@
     <string name="welcome_title">Tu supermercado, más cerca</string>
     <string name="welcome_description">La base de FreshMarket está lista para incorporar el catálogo, el carrito y la gestión de pedidos.</string>
     <string name="welcome_image_description">Cesta de la compra de FreshMarket</string>
+    <!-- Strings used for fragments for navigation -->
+    <string name="first_fragment_label">First Fragment</string>
+    <string name="second_fragment_label">Second Fragment</string>
+    <string name="next">Next</string>
+    <string name="previous">Previous</string>
+
+    <!-- Strings used for Local Basket -->
+    <string name="local_basket_title">Carrito Local</string>
+    <string name="items_count_label">Total de productos: %d</string>
+    <string name="items_count_default">Total de productos: 0</string>
+    <string name="empty_basket_message">El carrito está vacío</string>
+    <string name="fab_add_item">Añadir producto</string>
+    <!-- TODO: Remove or change this placeholder text -->
+    <string name="hello_blank_fragment">Hello blank fragment</string>
 </resources>
