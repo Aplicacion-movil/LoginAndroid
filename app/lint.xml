@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<lint>
+    <!-- Picasso incluye una acción opcional para RemoteViews; FreshMarket no publica notificaciones. -->
+    <issue id="NotificationPermission">
+        <ignore regexp="com\.squareup\.picasso\.RemoteViewsAction\.NotificationAction" />
+    </issue>
+</lint>
