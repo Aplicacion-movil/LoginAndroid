@@ -1,6 +1,7 @@
 package com.example.loginandroid;
 
 import android.os.Bundle;
+import android.view.View;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -23,6 +24,9 @@ public class LocalBasketActivity extends AppCompatActivity {
     private LocalBasketActivityBinding binding;
     private TextView itemCountText;
     private RecyclerView basketList;
+    private LocalBasketDDBBHandler lbdbh;
+    private List<Producto> products;
+    private ProductAdapter adapter;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -43,20 +47,41 @@ public class LocalBasketActivity extends AppCompatActivity {
         });
 
         try {
-            //this.deleteDatabase(LocalBasketDDBBHandler.DB_NAME);
-            LocalBasketDDBBHandler lbdbh = new LocalBasketDDBBHandler(LocalBasketActivity.this);
-            lbdbh.insertItem(0, "test1", 10.0f, 1, "img");
-            lbdbh.insertItem(1, "test2", 11.0f, 7, "img");
+            lbdbh = new LocalBasketDDBBHandler(LocalBasketActivity.this);
+            products = lbdbh.getItems();
 
-            List<Producto> products = lbdbh.getItems();
             basketList.setLayoutManager(new LinearLayoutManager(this));
-            ProductAdapter adapter = new ProductAdapter(this, products);
-
-            itemCountText.setText("Total de productos: " + products.size());
+            adapter = new ProductAdapter(this, products, () -> refreshProducts());
             basketList.setAdapter(adapter);
+
+            binding.addItem.setOnClickListener(v -> addNewProduct());
+
+            refreshProducts();
         }
         catch (Exception e) {
             Toast.makeText(LocalBasketActivity.this, "Error: " + e.getMessage(), Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void addNewProduct() {
+        int nextId = (int) (System.currentTimeMillis() % 100000);
+        lbdbh.insertItem(nextId, "Nuevo Producto " + (products.size() + 1), 4.99f, 1, "img");
+        refreshProducts();
+    }
+
+    private void refreshProducts() {
+        products.clear();
+        products.addAll(lbdbh.getItems());
+        adapter.notifyDataSetChanged();
+
+        itemCountText.setText("Total de productos: " + products.size());
+
+        if (products.isEmpty()) {
+            basketList.setVisibility(View.GONE);
+            binding.emptyStateView.emptyStateLayout.setVisibility(View.VISIBLE);
+        } else {
+            basketList.setVisibility(View.VISIBLE);
+            binding.emptyStateView.emptyStateLayout.setVisibility(View.GONE);
         }
     }
 }

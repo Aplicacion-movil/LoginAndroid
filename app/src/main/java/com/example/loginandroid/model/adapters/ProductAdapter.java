@@ -1,6 +1,9 @@
 package com.example.loginandroid.model.adapters;
 
+import static androidx.core.content.ContextCompat.startActivity;
+
 import android.content.Context;
+import android.content.Intent;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -10,6 +13,7 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.example.loginandroid.EmptyListActivity;
 import com.example.loginandroid.R;
 import com.example.loginandroid.database.LocalBasketDDBBHandler;
 import com.example.loginandroid.model.Producto;
@@ -18,12 +22,22 @@ import java.util.List;
 import java.util.Locale;
 
 public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ProductoViewHolder> {
+    public interface OnItemDeletedListener {
+        void onItemDeleted();
+    }
+
     private List<Producto> listaProductos;
     private LocalBasketDDBBHandler dbHandler;
+    private OnItemDeletedListener listener;
 
-    public ProductAdapter(Context context, List<Producto> listaProductos) {
+    public ProductAdapter(Context context, List<Producto> listaProductos, OnItemDeletedListener listener) {
         this.listaProductos = listaProductos;
         this.dbHandler = new LocalBasketDDBBHandler(context);
+        this.listener = listener;
+    }
+
+    public ProductAdapter(Context context, List<Producto> listaProductos) {
+        this(context, listaProductos, null);
     }
 
     @NonNull
@@ -38,8 +52,11 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.Producto
     public void onBindViewHolder(@NonNull ProductoViewHolder holder, int position) {
         Producto producto = listaProductos.get(position);
 
+        double price = producto.getPrice();
+
         holder.nombre.setText(producto.getName());
-        holder.precio.setText(String.format(Locale.getDefault(), "%.2f €", producto.getPrice()));
+        holder.precio.setText(String.format(Locale.getDefault(), "%.2f €", price));
+        holder.precioIVA.setText(String.format(Locale.getDefault(), "%.2f €", price * 1.1));
         holder.cantidad.setText(String.valueOf(producto.getQuantity()));
 
         // 1. INCREASE (+) BUTTON CLICK
@@ -85,6 +102,11 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.Producto
                 // Remove from local list and update RecyclerView UI
                 listaProductos.remove(currentPos);
                 notifyItemRemoved(currentPos);
+
+                if (listener != null) {
+                    listener.onItemDeleted();
+                }
+
                 notifyItemRangeChanged(currentPos, listaProductos.size());
             }
         });
@@ -96,13 +118,14 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.Producto
     }
 
     public static class ProductoViewHolder extends RecyclerView.ViewHolder {
-        TextView nombre, precio, cantidad;
+        TextView nombre, precio, cantidad, precioIVA;
         ImageButton btnPlus, btnMinus, btnDelete;
 
         public ProductoViewHolder(@NonNull View itemView) {
             super(itemView);
             nombre = itemView.findViewById(R.id.txtNombre);
             precio = itemView.findViewById(R.id.txtPrecio);
+            precioIVA = itemView.findViewById(R.id.txtPrecioIVA);
             cantidad = itemView.findViewById(R.id.txtCantidad);
             btnPlus = itemView.findViewById(R.id.btnPlus);
             btnMinus = itemView.findViewById(R.id.btnMinus);

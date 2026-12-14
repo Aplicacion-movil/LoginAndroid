@@ -14,6 +14,7 @@
     <string name="items_count_label">Total de productos: %d</string>
     <string name="items_count_default">Total de productos: 0</string>
     <string name="empty_basket_message">El carrito está vacío</string>
+    <string name="empty_basket_subtitle">Agrega productos a tu lista para comenzar a comprar.</string>
     <string name="fab_add_item">Añadir producto</string>
     <!-- TODO: Remove or change this placeholder text -->
     <string name="hello_blank_fragment">Hello blank fragment</string>
