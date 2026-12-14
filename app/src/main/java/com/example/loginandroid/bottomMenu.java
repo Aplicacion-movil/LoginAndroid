@@ -2,32 +2,34 @@ package com.example.loginandroid;
 
 import android.content.Intent;
 import android.os.Bundle;
-
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import androidx.fragment.app.Fragment;
-
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageButton;
 import android.widget.TextView;
 
-import com.example.loginandroid.database.LocalBasketDDBBHandler;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
 
+import com.example.loginandroid.database.LocalBasketDDBBHandler;
+import com.example.loginandroid.ui.fragments.FreshMarketSection;
+
+/** Navegación inferior compartida por el catálogo, la cesta y el historial. */
 public class bottomMenu extends Fragment {
     public static final String REQUEST_BASKET_CHANGED = "freshmarket_basket_changed";
 
-    private ImageButton productsButton;
+    private ImageButton catalogButton;
+    private ImageButton basketButton;
+    private ImageButton ordersButton;
     private TextView basketBadge;
 
-    public bottomMenu() {
-        // Required empty public constructor
-    }
-
     @Override
-    public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
-        // Inflate the layout for this fragment
+    public View onCreateView(
+            @NonNull LayoutInflater inflater,
+            @Nullable ViewGroup container,
+            @Nullable Bundle savedInstanceState
+    ) {
         return inflater.inflate(R.layout.fragment_bottom_menu, container, false);
     }
 
@@ -35,48 +37,73 @@ public class bottomMenu extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        ImageButton mainButton = view.findViewById(R.id.goMainActivity);
-        productsButton = view.findViewById(R.id.goProductsActivity);
+        catalogButton = view.findViewById(R.id.goMainActivity);
+        basketButton = view.findViewById(R.id.goProductsActivity);
+        ordersButton = view.findViewById(R.id.goOrders);
         basketBadge = view.findViewById(R.id.basketBadge);
 
-        mainButton.setVisibility(View.VISIBLE);
-        productsButton.setVisibility(View.VISIBLE);
-
-        if (getActivity() instanceof MainActivity) {
-            mainButton.setVisibility(View.GONE);
-
-            productsButton.setOnClickListener(v -> {
-                Intent intent = new Intent(requireContext(), LocalBasketActivity.class);
-                startActivity(intent);
-            });
-        }
-        else if (getActivity() instanceof LocalBasketActivity) {
-            productsButton.setVisibility(View.GONE);
-            basketBadge.setVisibility(View.GONE);
-
-            mainButton.setOnClickListener(v -> {
-                Intent intent = new Intent(requireContext(), MainActivity.class);
-                startActivity(intent);
-            });
-        }
+        catalogButton.setOnClickListener(ignored -> navigateTo(FreshMarketSection.CATALOGO));
+        basketButton.setOnClickListener(ignored -> navigateTo(FreshMarketSection.CARRITO));
+        ordersButton.setOnClickListener(ignored -> navigateTo(FreshMarketSection.PEDIDOS));
 
         getParentFragmentManager().setFragmentResultListener(
                 REQUEST_BASKET_CHANGED,
                 getViewLifecycleOwner(),
                 (requestKey, result) -> refreshBasketBadge()
         );
+
+        setSelectedSection(resolveCurrentSection());
         refreshBasketBadge();
     }
 
     @Override
     public void onResume() {
         super.onResume();
+        setSelectedSection(resolveCurrentSection());
         refreshBasketBadge();
     }
 
+    public void setSelectedSection(FreshMarketSection section) {
+        if (catalogButton == null || basketButton == null || ordersButton == null) {
+            return;
+        }
+        updateSelection(catalogButton, section == FreshMarketSection.CATALOGO);
+        updateSelection(basketButton, section == FreshMarketSection.CARRITO);
+        updateSelection(ordersButton, section == FreshMarketSection.PEDIDOS);
+    }
+
+    private void navigateTo(FreshMarketSection section) {
+        if (getActivity() instanceof MainActivity) {
+            ((MainActivity) requireActivity()).showSection(section);
+            setSelectedSection(section);
+            return;
+        }
+
+        if (section == FreshMarketSection.CARRITO) {
+            return;
+        }
+
+        Intent intent = new Intent(requireContext(), MainActivity.class);
+        intent.putExtra(MainActivity.EXTRA_SECTION, section.name());
+        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        startActivity(intent);
+    }
+
+    private FreshMarketSection resolveCurrentSection() {
+        if (getActivity() instanceof MainActivity) {
+            return ((MainActivity) requireActivity()).getCurrentSection();
+        }
+        return FreshMarketSection.CARRITO;
+    }
+
+    private static void updateSelection(ImageButton button, boolean selected) {
+        button.setEnabled(!selected);
+        button.setAlpha(selected ? 0.55f : 1f);
+        button.setSelected(selected);
+    }
+
     private void refreshBasketBadge() {
-        if (basketBadge == null || productsButton == null || getContext() == null
-                || getActivity() instanceof LocalBasketActivity) {
+        if (basketBadge == null || basketButton == null || getContext() == null) {
             return;
         }
 
@@ -86,8 +113,10 @@ public class bottomMenu extends Fragment {
         }
 
         basketBadge.setVisibility(quantity > 0 ? View.VISIBLE : View.GONE);
-        basketBadge.setText(quantity > 99 ? getString(R.string.basket_badge_many) : String.valueOf(quantity));
-        productsButton.setContentDescription(getResources().getQuantityString(
+        basketBadge.setText(quantity > 99
+                ? getString(R.string.basket_badge_many)
+                : String.valueOf(quantity));
+        basketButton.setContentDescription(getResources().getQuantityString(
                 R.plurals.basket_badge_description,
                 quantity,
                 quantity

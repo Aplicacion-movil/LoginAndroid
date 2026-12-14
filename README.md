@@ -90,6 +90,12 @@ Las cantidades seleccionadas se guardan por ID de producto, no por posición de 
 
 La pantalla distingue carga, catálogo vacío y error con opción de reintento. La cesta local puede abrirse y modificarse aunque la API o XAMPP no estén disponibles.
 
+## Historial y detalle de pedidos
+
+El menú inferior permite cambiar entre catálogo, cesta e historial. `PedidosFragment` consulta `historial_pedidos.php` en cada `onResume`, conserva el orden recibido del backend y muestra cada pedido mediante `RecyclerView` con ID, fecha y hora legibles, cliente, número de artículos y total en euros.
+
+Al tocar una tarjeta se abre `PedidoDetailDialogFragment`, que presenta cliente, dirección, fecha, total y otro `RecyclerView` con el nombre de cada producto, cantidad, precio unitario y subtotal. La pantalla contempla carga, historial vacío y error con reintento; como se actualiza al volver a primer plano, un pedido confirmado aparece al regresar al historial.
+
 ## Backend PHP en XAMPP
 
 El backend requiere PHP 8.1 o superior con la extensión PDO MySQL y una base MySQL o MariaDB. Incluye los endpoints `productos.php`, `crear_pedido.php` e `historial_pedidos.php`, además del script importable `freshmarket_db.sql`.

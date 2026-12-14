@@ -4,15 +4,26 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="horizontal"
-    android:gravity="center"
     android:background="?attr/colorSurface"
+    android:gravity="center"
+    android:orientation="horizontal"
     android:padding="8dp"
     tools:context=".bottomMenu">
 
+    <ImageButton
+        android:id="@+id/goMainActivity"
+        android:layout_width="80dp"
+        android:layout_height="64dp"
+        android:background="?attr/selectableItemBackground"
+        android:contentDescription="@string/home_open_description"
+        android:padding="16dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_storefront_24"
+        app:tint="?attr/colorPrimary" />
+
     <FrameLayout
         android:layout_width="80dp"
-        android:layout_height="72dp">
+        android:layout_height="64dp">
 
         <ImageButton
             android:id="@+id/goProductsActivity"
@@ -20,16 +31,16 @@
             android:layout_height="match_parent"
             android:background="?attr/selectableItemBackground"
             android:contentDescription="@string/basket_open_description"
-            android:padding="4dp"
+            android:padding="16dp"
             android:scaleType="fitCenter"
-            android:src="@drawable/products_icon" />
+            android:src="@drawable/ic_shopping_basket_24"
+            app:tint="?attr/colorPrimary" />
 
         <TextView
             android:id="@+id/basketBadge"
             android:layout_width="wrap_content"
             android:layout_height="20dp"
             android:layout_gravity="top|end"
-            android:layout_marginTop="2dp"
             android:minWidth="20dp"
             android:background="@drawable/basket_badge_background"
             android:gravity="center"
@@ -45,13 +56,14 @@
     </FrameLayout>
 
     <ImageButton
-        android:id="@+id/goMainActivity"
+        android:id="@+id/goOrders"
         android:layout_width="80dp"
-        android:layout_height="72dp"
+        android:layout_height="64dp"
         android:background="?attr/selectableItemBackground"
-        android:contentDescription="@string/home_open_description"
-        android:padding="4dp"
+        android:contentDescription="@string/orders_open_description"
+        android:padding="16dp"
         android:scaleType="fitCenter"
-        android:src="@drawable/profile_icon"
-        tools:visibility="gone" />
+        android:src="@drawable/ic_receipt_long_24"
+        app:tint="?attr/colorPrimary" />
+
 </LinearLayout>
