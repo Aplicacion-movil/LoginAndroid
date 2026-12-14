@@ -1,7 +1,5 @@
 package com.example.loginandroid.model;
 
-import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -9,78 +7,56 @@ import java.util.Objects;
 
 /** Datos necesarios para confirmar un pedido. */
 public final class Pedido {
-    private final Long id;
-    private final String clienteNombre;
-    private final String direccion;
-    private final List<ItemCarrito> items;
+    private final long orderID;
+    private final String clientName;
+    private final String address;
+    private final List<Producto> items;
 
-    public Pedido(String clienteNombre, String direccion, List<ItemCarrito> items) {
-        this(null, clienteNombre, direccion, items);
-    }
-
-    public Pedido(Long id, String clienteNombre, String direccion, List<ItemCarrito> items) {
-        this.id = id;
-        this.clienteNombre = clienteNombre;
-        this.direccion = direccion;
+    public Pedido(long id, String clientName, String address, List<Producto> items) {
+        this.orderID = id;
+        this.clientName = clientName;
+        this.address = address;
         this.items = Collections.unmodifiableList(new ArrayList<>(items));
     }
 
-    public Long getId() {
-        return id;
+    public long getId() {
+        return orderID;
     }
 
-    public String getClienteNombre() {
-        return clienteNombre;
+    public String getClientName() {
+        return clientName;
     }
 
-    public String getDireccion() {
-        return direccion;
+    public String getDAddress() {
+        return address;
     }
 
-    public List<ItemCarrito> getItems() {
+    public List<Producto> getItems() {
         return items;
     }
 
-    private BigDecimal calcularBase() {
-        BigDecimal base = BigDecimal.ZERO;
-        for (ItemCarrito item : items) {
-            BigDecimal precio = BigDecimal.valueOf(item.getProducto().getPrecio())
-                    .setScale(2, RoundingMode.HALF_UP);
-            base = base.add(precio.multiply(BigDecimal.valueOf(item.getCantidad())));
-        }
-        return base;
-    }
-
-    public double getBase() {
-        return calcularBase().doubleValue();
-    }
-
-    public double getIva() {
-        return calcularBase().movePointLeft(1).setScale(2, RoundingMode.HALF_UP).doubleValue();
-    }
-
-    public double getTotal() {
-        BigDecimal base = calcularBase();
-        return base.add(base.movePointLeft(1).setScale(2, RoundingMode.HALF_UP)).doubleValue();
+    public double getSize() {
+        return items.size();
     }
 
     @Override
     public boolean equals(Object object) {
-        if (this == object) {
+        if (this == object)
             return true;
-        }
-        if (!(object instanceof Pedido)) {
+
+        if (!(object instanceof Pedido))
             return false;
-        }
+
         Pedido pedido = (Pedido) object;
-        return Objects.equals(id, pedido.id)
-                && Objects.equals(clienteNombre, pedido.clienteNombre)
-                && Objects.equals(direccion, pedido.direccion)
+
+        return Objects.equals(orderID, pedido.orderID)
+                && Objects.equals(clientName, pedido.clientName)
+                && Objects.equals(address, pedido.address)
                 && Objects.equals(items, pedido.items);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, clienteNombre, direccion, items);
+        return Objects.hash(orderID, clientName, address, items);
     }
 }
