@@ -20,8 +20,7 @@
         app:titleTextColor="?attr/colorOnPrimary" />
 
     <androidx.fragment.app.FragmentContainerView
-        android:id="@+id/catalogContainer"
-        android:name="com.example.loginandroid.ui.fragments.CatalogoFragment"
+        android:id="@+id/mainContentContainer"
         android:layout_width="0dp"
         android:layout_height="0dp"
         app:layout_constraintBottom_toTopOf="@id/bottomMenuContainer"

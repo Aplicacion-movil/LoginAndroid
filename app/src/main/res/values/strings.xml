@@ -51,6 +51,7 @@
     <string name="basket_load_error">No se pudo consultar la cesta local.</string>
     <string name="basket_open_description">Abrir cesta</string>
     <string name="home_open_description">Volver al catálogo</string>
+    <string name="orders_open_description">Abrir historial de pedidos</string>
     <plurals name="basket_badge_description">
         <item quantity="one">Cesta, %1$d unidad</item>
         <item quantity="other">Cesta, %1$d unidades</item>
@@ -58,6 +59,25 @@
     <string name="basket_badge_many">99+</string>
     <string name="basket_product_image">Imagen de %1$s</string>
     <string name="basket_remove_product">Eliminar producto</string>
+    <!-- Strings used for order history -->
+    <string name="orders_title">Pedidos</string>
+    <string name="orders_subtitle">Consulta tus pedidos tramitados y el detalle de cada compra.</string>
+    <string name="orders_loading_description">Cargando historial de pedidos</string>
+    <string name="orders_empty">Todavía no hay pedidos tramitados.</string>
+    <string name="orders_retry">Reintentar</string>
+    <string name="order_id">Pedido #%1$d</string>
+    <string name="order_customer">Cliente: %1$s</string>
+    <string name="order_address">Dirección: %1$s</string>
+    <string name="order_total">Total: %1$s</string>
+    <string name="order_open_details">Abrir detalles del pedido %1$d, %2$s, total %3$s</string>
+    <plurals name="order_item_count">
+        <item quantity="one">%1$d artículo</item>
+        <item quantity="other">%1$d artículos</item>
+    </plurals>
+    <string name="order_products_title">Productos</string>
+    <string name="order_line_quantity_price">%1$d × %2$s</string>
+    <string name="order_line_subtotal">Subtotal: %1$s</string>
+    <string name="dialog_close">Cerrar</string>
     <string name="fab_add_item">Añadir producto</string>
     <!-- TODO: Remove or change this placeholder text -->
     <string name="hello_blank_fragment">Hello blank fragment</string>
