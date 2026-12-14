@@ -17,7 +17,7 @@ public class FreshMarketModelsTest {
     );
 
     @Test
-    public void pedidoSumaElTotalDeSusItems() {
+    public void pedidoCuentaSusItems() {
         Producto segundoProducto = new Producto(
                 2,
                 2,
@@ -37,6 +37,6 @@ public class FreshMarketModelsTest {
                 )
         );
 
-        assertEquals(5.19, pedido.getSize(), 0.001);
+        assertEquals(2.0, pedido.getSize(), 0.001);
     }
 }

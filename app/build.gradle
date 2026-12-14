@@ -2,6 +2,20 @@ plugins {
     alias(libs.plugins.android.application)
 }
 
+def freshMarketLocalProperties = new Properties()
+def freshMarketLocalPropertiesFile = rootProject.file("local.properties")
+if (freshMarketLocalPropertiesFile.exists()) {
+    freshMarketLocalPropertiesFile.withInputStream {
+        freshMarketLocalProperties.load(it)
+    }
+}
+def freshMarketBaseUrl = (findProperty("FRESHMARKET_BASE_URL")
+        ?: freshMarketLocalProperties.getProperty("FRESHMARKET_BASE_URL")
+        ?: "http://10.0.2.2/freshmarket_api/").toString()
+if (!freshMarketBaseUrl.endsWith("/")) {
+    throw new GradleException("FRESHMARKET_BASE_URL debe terminar en /")
+}
+
 android {
     namespace = "com.example.loginandroid"
     enableKotlin = false
@@ -16,6 +30,8 @@ android {
         targetSdk = 37
         versionCode = 1
         versionName = "1.0"
+
+        buildConfigField "String", "FRESHMARKET_BASE_URL", "\"${freshMarketBaseUrl}\""
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -34,6 +50,7 @@ android {
     }
     buildFeatures {
         viewBinding true
+        buildConfig true
     }
 }
 
@@ -45,9 +62,13 @@ dependencies {
     implementation(libs.androidx.core)
     implementation libs.androidx.fragment
     implementation libs.androidx.navigation.fragment
+    implementation libs.androidx.navigation.fragment.ktx
     implementation libs.androidx.navigation.ui
+    implementation libs.androidx.navigation.ui.ktx
     implementation libs.androidx.recyclerview
     implementation(libs.material)
+    implementation libs.retrofit
+    implementation libs.retrofit.converter.gson
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)

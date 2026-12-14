@@ -49,9 +49,38 @@ La interfaz usa Material Design, `ConstraintLayout`, recursos vectoriales y text
 
 Todo el código de la aplicación y de las pruebas está escrito en Java. Los scripts de compilación utilizan la sintaxis Groovy de Gradle (`build.gradle` y `settings.gradle`).
 
-## Conexión local futura
+## Conexión Android con la API
 
-La URL inicial para el emulador es `http://10.0.2.2/freshmarket_api/`, porque `localhost` dentro del emulador apunta al propio dispositivo. Cuando se implemente la API, la dirección debe trasladarse a una configuración de compilación y no debe contener credenciales.
+La aplicación usa Retrofit 3 con el convertidor Gson. `FreshMarketApi` declara los tres contratos del backend y `FreshMarketRepository` los expone mediante callbacks asíncronos:
+
+| Operación Java | Petición HTTP | Respuesta |
+| --- | --- | --- |
+| `getCatalog(category, search, callback)` | `GET productos.php?categoria=&q=` | `ProductosResponse` |
+| `createOrder(order, callback)` | `POST crear_pedido.php` | `CrearPedidoResponse` |
+| `getOrderHistory(customer, callback)` | `GET historial_pedidos.php?cliente=` | `HistorialPedidosResponse` |
+
+Las peticiones usan `Call.enqueue`, por lo que la conexión, la lectura y el parseo JSON se realizan fuera del hilo de interfaz. El callback `onLoadingChanged` permite mostrar un `ProgressBar`; `MainActivity` contiene un ejemplo real al cargar el catálogo. Las llamadas se pueden cancelar al destruir la pantalla.
+
+Se distinguen falta de red, servidor inaccesible, timeout, código HTTP de error, respuesta vacía o JSON inválido. Los errores HTTP intentan mostrar el campo `mensaje` devuelto por PHP y el resto usa textos comprensibles de `strings.xml`. La capa remota no abre ni modifica `LocalBasketDDBBHandler`: si XAMPP no responde, el carrito SQLite sigue disponible.
+
+### URL base local
+
+- Emulador de Android Studio: `http://10.0.2.2/freshmarket_api/`. Dentro del emulador, `localhost` es el propio emulador.
+- Dispositivo físico: `http://IP_LOCAL_DEL_PC/freshmarket_api/`, por ejemplo `http://192.168.1.34/freshmarket_api/`. El PC y el móvil deben estar en la misma red y Apache debe estar permitido en el firewall.
+
+La URL predeterminada es la del emulador. Para usar otra sin modificar código, añade esta línea al archivo local y no versionado `local.properties`:
+
+```properties
+FRESHMARKET_BASE_URL=http://192.168.1.34/freshmarket_api/
+```
+
+La URL debe terminar en `/`. También se puede sobrescribir al compilar:
+
+```powershell
+.\gradlew.bat assembleDebug -PFRESHMARKET_BASE_URL=http://192.168.1.34/freshmarket_api/
+```
+
+El manifest declara `INTERNET` y `ACCESS_NETWORK_STATE`. El tráfico HTTP sin cifrar está habilitado para trabajar con XAMPP durante el desarrollo; en producción debe usarse HTTPS y deshabilitarse `usesCleartextTraffic`.
 
 ## Backend PHP en XAMPP
 
