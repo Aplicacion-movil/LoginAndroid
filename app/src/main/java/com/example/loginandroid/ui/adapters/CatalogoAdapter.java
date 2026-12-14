@@ -4,15 +4,16 @@ import android.view.LayoutInflater;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.loginandroid.R;
 import com.example.loginandroid.databinding.ItemCatalogoBinding;
 import com.example.loginandroid.network.dto.ProductoDto;
-import com.squareup.picasso.Picasso;
 
 import java.text.NumberFormat;
-import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -24,33 +25,74 @@ public final class CatalogoAdapter extends RecyclerView.Adapter<CatalogoAdapter.
         boolean onAddToBasket(ProductoDto product, int quantity);
     }
 
-    private final List<ProductoDto> products = new ArrayList<>();
+    public interface OnFavoriteChangeListener {
+        boolean onFavoriteChange(ProductoDto product, boolean favorite);
+    }
+
+    private List<ProductoDto> catalogProducts = Collections.emptyList();
+    private List<ProductoDto> products = Collections.emptyList();
     private final CatalogSelectionState selectionState = new CatalogSelectionState();
-    private final OnAddToBasketListener listener;
+    private final Set<Long> favoriteIds = new HashSet<>();
+    private final OnAddToBasketListener basketListener;
+    private final OnFavoriteChangeListener favoriteListener;
     private final NumberFormat currencyFormat =
             NumberFormat.getCurrencyInstance(Locale.forLanguageTag("es-ES"));
 
-    public CatalogoAdapter(OnAddToBasketListener listener) {
-        this.listener = listener;
+    public CatalogoAdapter(OnAddToBasketListener basketListener, OnFavoriteChangeListener favoriteListener) {
+        this.basketListener = basketListener;
+        this.favoriteListener = favoriteListener;
         setHasStableIds(true);
     }
 
-    public void submitProducts(List<ProductoDto> newProducts) {
-        int previousSize = products.size();
-        products.clear();
-        if (previousSize > 0) {
-            notifyItemRangeRemoved(0, previousSize);
+    public void setFavoriteIds(Set<Long> ids) {
+        if (!favoriteIds.equals(ids)) {
+            favoriteIds.clear();
+            favoriteIds.addAll(ids);
+            notifyDataSetChanged();
         }
-        products.addAll(newProducts);
-        if (!newProducts.isEmpty()) {
-            notifyItemRangeInserted(0, newProducts.size());
-        }
+    }
 
+    public void submitCatalog(List<ProductoDto> newProducts, String query, @Nullable String category) {
+        catalogProducts = newProducts;
         Set<Long> activeIds = new HashSet<>();
-        for (ProductoDto product : products) {
+        for (ProductoDto product : catalogProducts) {
             activeIds.add(product.getId());
         }
         selectionState.retainProducts(activeIds);
+        filterProducts(query, category);
+    }
+
+    public void filterProducts(String query, @Nullable String category) {
+        List<ProductoDto> previousProducts = products;
+        List<ProductoDto> filteredProducts = CatalogFilter.apply(catalogProducts, query, category);
+        DiffUtil.DiffResult changes = DiffUtil.calculateDiff(new DiffUtil.Callback() {
+            @Override
+            public int getOldListSize() {
+                return previousProducts.size();
+            }
+
+            @Override
+            public int getNewListSize() {
+                return filteredProducts.size();
+            }
+
+            @Override
+            public boolean areItemsTheSame(int oldPosition, int newPosition) {
+                return previousProducts.get(oldPosition).getId()
+                        == filteredProducts.get(newPosition).getId();
+            }
+
+            @Override
+            public boolean areContentsTheSame(int oldPosition, int newPosition) {
+                return previousProducts.get(oldPosition) == filteredProducts.get(newPosition);
+            }
+        });
+        products = filteredProducts;
+        changes.dispatchUpdatesTo(this);
+    }
+
+    public boolean hasCatalogProducts() {
+        return !catalogProducts.isEmpty();
     }
 
     @Override
@@ -73,7 +115,7 @@ public final class CatalogoAdapter extends RecyclerView.Adapter<CatalogoAdapter.
     public void onBindViewHolder(@NonNull ProductViewHolder holder, int position) {
         ProductoDto product = products.get(position);
         int quantity = selectionState.getQuantity(product.getId());
-        boolean favorite = selectionState.isFavorite(product.getId());
+        boolean favorite = favoriteIds.contains(product.getId());
         holder.bind(product, quantity, favorite);
     }
 
@@ -120,22 +162,7 @@ public final class CatalogoAdapter extends RecyclerView.Adapter<CatalogoAdapter.
                     R.string.catalog_product_image,
                     product.getNombre()
             ));
-            loadImage(product.getImagenUrl());
-        }
-
-        private void loadImage(String imageUrl) {
-            Picasso.get().cancelRequest(binding.productImage);
-            if (imageUrl == null || imageUrl.trim().isEmpty()) {
-                binding.productImage.setImageResource(R.drawable.ic_product_placeholder);
-                return;
-            }
-            Picasso.get()
-                    .load(imageUrl)
-                    .placeholder(R.drawable.ic_product_placeholder)
-                    .error(R.drawable.ic_product_placeholder)
-                    .fit()
-                    .centerCrop()
-                    .into(binding.productImage);
+            ProductImages.load(binding.productImage, product.getImagenUrl());
         }
 
         private void updateQuantity(boolean increment) {
@@ -158,8 +185,17 @@ public final class CatalogoAdapter extends RecyclerView.Adapter<CatalogoAdapter.
             if (position == RecyclerView.NO_POSITION) {
                 return;
             }
-            selectionState.toggleFavorite(products.get(position).getId());
-            notifyItemChanged(position);
+            ProductoDto product = products.get(position);
+            long productId = product.getId();
+            boolean favorite = !favoriteIds.contains(productId);
+            if (favoriteListener.onFavoriteChange(product, favorite)) {
+                if (favorite) {
+                    favoriteIds.add(productId);
+                } else {
+                    favoriteIds.remove(productId);
+                }
+                notifyItemChanged(position);
+            }
         }
 
         private void addToBasket() {
@@ -170,7 +206,7 @@ public final class CatalogoAdapter extends RecyclerView.Adapter<CatalogoAdapter.
 
             ProductoDto product = products.get(position);
             int quantity = selectionState.getQuantity(product.getId());
-            if (listener.onAddToBasket(product, quantity)) {
+            if (basketListener.onAddToBasket(product, quantity)) {
                 selectionState.resetQuantity(product.getId());
                 notifyItemChanged(position);
             }

@@ -2,16 +2,13 @@ package com.example.loginandroid.ui.adapters;
 
 import java.util.Collection;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Map;
-import java.util.Set;
 
 /** Estado de cada fila identificado por producto, independiente del ViewHolder reciclado. */
 public final class CatalogSelectionState {
     private static final int MINIMUM_QUANTITY = 1;
 
     private final Map<Long, Integer> quantities = new HashMap<>();
-    private final Set<Long> favorites = new HashSet<>();
 
     public int getQuantity(long productId) {
         Integer quantity = quantities.get(productId);
@@ -34,20 +31,7 @@ public final class CatalogSelectionState {
         quantities.remove(productId);
     }
 
-    public boolean toggleFavorite(long productId) {
-        if (favorites.remove(productId)) {
-            return false;
-        }
-        favorites.add(productId);
-        return true;
-    }
-
-    public boolean isFavorite(long productId) {
-        return favorites.contains(productId);
-    }
-
     public void retainProducts(Collection<Long> productIds) {
         quantities.keySet().retainAll(productIds);
-        favorites.retainAll(productIds);
     }
 }

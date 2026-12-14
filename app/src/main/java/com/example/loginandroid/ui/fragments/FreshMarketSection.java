@@ -4,5 +4,6 @@ package com.example.loginandroid.ui.fragments;
 public enum FreshMarketSection {
     CATALOGO,
     CARRITO,
-    PEDIDOS
+    PEDIDOS,
+    FAVORITOS
 }

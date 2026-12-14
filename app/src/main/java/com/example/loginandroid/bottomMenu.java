@@ -15,13 +15,14 @@ import androidx.fragment.app.Fragment;
 import com.example.loginandroid.database.LocalBasketDDBBHandler;
 import com.example.loginandroid.ui.fragments.FreshMarketSection;
 
-/** Navegación inferior compartida por el catálogo, la cesta y el historial. */
+/** Navegación inferior de FreshMarket. */
 public class bottomMenu extends Fragment {
     public static final String REQUEST_BASKET_CHANGED = "freshmarket_basket_changed";
 
     private ImageButton catalogButton;
     private ImageButton basketButton;
     private ImageButton ordersButton;
+    private ImageButton favoritesButton;
     private TextView basketBadge;
 
     @Override
@@ -40,11 +41,13 @@ public class bottomMenu extends Fragment {
         catalogButton = view.findViewById(R.id.goMainActivity);
         basketButton = view.findViewById(R.id.goProductsActivity);
         ordersButton = view.findViewById(R.id.goOrders);
+        favoritesButton = view.findViewById(R.id.goFavorites);
         basketBadge = view.findViewById(R.id.basketBadge);
 
         catalogButton.setOnClickListener(ignored -> navigateTo(FreshMarketSection.CATALOGO));
         basketButton.setOnClickListener(ignored -> navigateTo(FreshMarketSection.CARRITO));
         ordersButton.setOnClickListener(ignored -> navigateTo(FreshMarketSection.PEDIDOS));
+        favoritesButton.setOnClickListener(ignored -> navigateTo(FreshMarketSection.FAVORITOS));
 
         getParentFragmentManager().setFragmentResultListener(
                 REQUEST_BASKET_CHANGED,
@@ -64,12 +67,13 @@ public class bottomMenu extends Fragment {
     }
 
     public void setSelectedSection(FreshMarketSection section) {
-        if (catalogButton == null || basketButton == null || ordersButton == null) {
+        if (catalogButton == null || basketButton == null || ordersButton == null || favoritesButton == null) {
             return;
         }
         updateSelection(catalogButton, section == FreshMarketSection.CATALOGO);
         updateSelection(basketButton, section == FreshMarketSection.CARRITO);
         updateSelection(ordersButton, section == FreshMarketSection.PEDIDOS);
+        updateSelection(favoritesButton, section == FreshMarketSection.FAVORITOS);
     }
 
     private void navigateTo(FreshMarketSection section) {

@@ -4,6 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:focusableInTouchMode="true"
     tools:context=".ui.fragments.CatalogoFragment">
 
     <TextView
@@ -34,6 +35,37 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/catalogTitle" />
 
+    <LinearLayout
+        android:id="@+id/catalogFilters"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginTop="8dp"
+        android:orientation="vertical"
+        android:visibility="gone"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/catalogSubtitle"
+        tools:visibility="visible">
+
+        <androidx.appcompat.widget.SearchView
+            android:id="@+id/catalogSearch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:iconifiedByDefault="false"
+            app:queryHint="@string/catalog_search_hint" />
+
+        <androidx.appcompat.widget.AppCompatSpinner
+            android:id="@+id/catalogCategory"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:prompt="@string/catalog_category_prompt"
+            android:saveEnabled="false"
+            android:spinnerMode="dialog" />
+
+    </LinearLayout>
+
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/catalogList"
         android:layout_width="0dp"
@@ -46,7 +78,7 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/catalogSubtitle"
+        app:layout_constraintTop_toBottomOf="@id/catalogFilters"
         tools:listitem="@layout/item_catalogo"
         tools:visibility="visible" />
 
@@ -59,7 +91,7 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/catalogSubtitle" />
+        app:layout_constraintTop_toBottomOf="@id/catalogFilters" />
 
     <LinearLayout
         android:id="@+id/catalogStateContainer"
@@ -72,7 +104,7 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/catalogSubtitle"
+        app:layout_constraintTop_toBottomOf="@id/catalogFilters"
         tools:visibility="visible">
 
         <ImageView
@@ -89,6 +121,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
+            android:accessibilityLiveRegion="polite"
             android:gravity="center"
             tools:text="No se pudo cargar el catálogo." />
 
@@ -98,6 +131,15 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             android:text="@string/catalog_retry" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/catalogClearFiltersButton"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/catalog_clear_filters"
+            android:visibility="gone" />
 
     </LinearLayout>
 

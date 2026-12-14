@@ -8,13 +8,17 @@ import android.database.sqlite.SQLiteOpenHelper;
 import android.database.Cursor;
 
 import com.example.loginandroid.model.Producto;
+import com.example.loginandroid.model.ProductoFavorito;
+
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 public class LocalBasketDDBBHandler extends SQLiteOpenHelper {
     public static final String DB_NAME = "freshmarket_local.db";
 
-    public static final int DB_VERSION = 1;
+    public static final int DB_VERSION = 2;
 
     public static final String TABLE_NAME = "carrito_local";
 
@@ -29,9 +33,15 @@ public class LocalBasketDDBBHandler extends SQLiteOpenHelper {
     public static final String QUANT_COL = "cantidad";
 
     public static final String IMG_COL = "imagen_url";
+    private static final String FAVORITES_TABLE = "favoritos_local";
+    private static final String CATEGORY_COL = "categoria";
 
     public LocalBasketDDBBHandler(Context con) {
-        super(con, DB_NAME, null, DB_VERSION);
+        this(con, DB_NAME);
+    }
+
+    LocalBasketDDBBHandler(Context context, String databaseName) {
+        super(context, databaseName, null, DB_VERSION);
     }
 
     @Override
@@ -46,12 +56,67 @@ public class LocalBasketDDBBHandler extends SQLiteOpenHelper {
                 + ")";
 
         db.execSQL(query);
+        createFavoritesTable(db);
     }
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-        db.execSQL("DROP TABLE IF EXISTS " + TABLE_NAME);
-        onCreate(db);
+        if (oldVersion < 2) {
+            createFavoritesTable(db);
+        }
+    }
+
+    private static void createFavoritesTable(SQLiteDatabase db) {
+        db.execSQL("CREATE TABLE " + FAVORITES_TABLE + " ("
+                + PROD_ID_COL + " INTEGER PRIMARY KEY, "
+                + NAME_COL + " TEXT, "
+                + PRICE_COL + " REAL, "
+                + CATEGORY_COL + " TEXT, "
+                + IMG_COL + " TEXT)");
+    }
+
+    public void setFavorite(ProductoFavorito product, boolean favorite) {
+        SQLiteDatabase db = getWritableDatabase();
+        if (!favorite) {
+            db.delete(FAVORITES_TABLE, PROD_ID_COL + " = ?", new String[]{String.valueOf(product.getId())});
+            return;
+        }
+
+        ContentValues values = new ContentValues();
+        values.put(PROD_ID_COL, product.getId());
+        values.put(NAME_COL, product.getNombre());
+        values.put(PRICE_COL, product.getPrecio());
+        values.put(CATEGORY_COL, product.getCategoria());
+        values.put(IMG_COL, product.getImagenUrl());
+        db.replaceOrThrow(FAVORITES_TABLE, null, values);
+    }
+
+    public Set<Long> getFavoriteIds() {
+        Set<Long> ids = new HashSet<>();
+        try (Cursor cursor = getReadableDatabase().query(
+                FAVORITES_TABLE, new String[]{PROD_ID_COL}, null, null, null, null, null
+        )) {
+            while (cursor.moveToNext()) {
+                ids.add(cursor.getLong(0));
+            }
+        }
+        return ids;
+    }
+
+    public List<ProductoFavorito> getFavorites() {
+        List<ProductoFavorito> favorites = new ArrayList<>();
+        try (Cursor cursor = getReadableDatabase().query(
+                FAVORITES_TABLE, new String[]{PROD_ID_COL, NAME_COL, PRICE_COL, CATEGORY_COL, IMG_COL},
+                null, null, null, null, NAME_COL + " COLLATE NOCASE, " + PROD_ID_COL
+        )) {
+            while (cursor.moveToNext()) {
+                favorites.add(new ProductoFavorito(
+                        cursor.getLong(0), cursor.getString(1), cursor.getDouble(2),
+                        cursor.getString(3), cursor.getString(4)
+                ));
+            }
+        }
+        return favorites;
     }
 
     public void insertItem(int prodId, String name, float price, int quant, String img) {

@@ -1,20 +1,21 @@
 package com.example.loginandroid.ui.fragments;
 
-import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.widget.SearchView;
 import androidx.fragment.app.Fragment;
 
-import com.example.loginandroid.LocalBasketActivity;
 import com.example.loginandroid.R;
-import com.example.loginandroid.bottomMenu;
 import com.example.loginandroid.database.LocalBasketDDBBHandler;
 import com.example.loginandroid.databinding.FragmentCatalogoBinding;
+import com.example.loginandroid.model.ProductoFavorito;
 import com.example.loginandroid.network.ApiCallback;
 import com.example.loginandroid.network.ApiError;
 import com.example.loginandroid.network.FreshMarketRepository;
@@ -23,15 +24,26 @@ import com.example.loginandroid.network.dto.ProductosResponse;
 import com.example.loginandroid.ui.adapters.CatalogoAdapter;
 import com.google.android.material.snackbar.Snackbar;
 
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
+
 import retrofit2.Call;
 
 /** Pantalla que consulta productos.php y permite añadir productos a SQLite. */
 public final class CatalogoFragment extends Fragment {
+    private static final String STATE_QUERY = "catalog_query";
+    private static final String STATE_CATEGORY = "catalog_category";
+
     private FragmentCatalogoBinding binding;
     private FreshMarketRepository repository;
     private LocalBasketDDBBHandler basketDatabase;
     private CatalogoAdapter adapter;
     private Call<ProductosResponse> catalogRequest;
+    private boolean catalogLoaded;
+    private String searchQuery = "";
+    @Nullable private String selectedCategory;
 
     public CatalogoFragment() {
         super(R.layout.fragment_catalogo);
@@ -54,17 +66,50 @@ public final class CatalogoFragment extends Fragment {
 
         repository = new FreshMarketRepository(requireContext().getApplicationContext());
         basketDatabase = new LocalBasketDDBBHandler(requireContext().getApplicationContext());
-        adapter = new CatalogoAdapter(this::addToBasket);
+        adapter = new CatalogoAdapter(this::addToBasket, this::setFavorite);
         binding.catalogList.setAdapter(adapter);
         binding.catalogRetryButton.setOnClickListener(ignored -> loadCatalog());
+        binding.catalogClearFiltersButton.setOnClickListener(ignored -> clearFilters());
+
+        if (savedInstanceState != null) {
+            searchQuery = savedInstanceState.getString(STATE_QUERY, "");
+            selectedCategory = savedInstanceState.getString(STATE_CATEGORY);
+        }
+        binding.catalogSearch.setSaveFromParentEnabled(false);
+        binding.catalogSearch.setQuery(searchQuery, false);
+        binding.catalogSearch.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
+            @Override
+            public boolean onQueryTextSubmit(String query) {
+                binding.catalogSearch.clearFocus();
+                return true;
+            }
+
+            @Override
+            public boolean onQueryTextChange(String newText) {
+                searchQuery = newText;
+                applyFilters();
+                return true;
+            }
+        });
 
         loadCatalog();
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        try {
+            adapter.setFavoriteIds(basketDatabase.getFavoriteIds());
+        } catch (RuntimeException error) {
+            Snackbar.make(binding.getRoot(), R.string.favorites_load_error, Snackbar.LENGTH_LONG).show();
+        }
     }
 
     private void loadCatalog() {
         if (catalogRequest != null) {
             catalogRequest.cancel();
         }
+        catalogLoaded = false;
 
         catalogRequest = repository.getCatalog(null, null, new ApiCallback<ProductosResponse>() {
             @Override
@@ -74,6 +119,7 @@ public final class CatalogoFragment extends Fragment {
                 }
                 binding.catalogProgress.setVisibility(loading ? View.VISIBLE : View.GONE);
                 if (loading) {
+                    binding.catalogFilters.setVisibility(View.GONE);
                     binding.catalogList.setVisibility(View.GONE);
                     binding.catalogStateContainer.setVisibility(View.GONE);
                 }
@@ -84,68 +130,117 @@ public final class CatalogoFragment extends Fragment {
                 if (binding == null) {
                     return;
                 }
-                adapter.submitProducts(response.getProductos());
-                if (response.getProductos().isEmpty()) {
-                    showState(getString(R.string.catalog_empty), false);
-                } else {
-                    binding.catalogStateContainer.setVisibility(View.GONE);
-                    binding.catalogList.setVisibility(View.VISIBLE);
-                }
+                List<ProductoDto> products = response.getProductos();
+                configureCategories(products);
+                adapter.submitCatalog(products, searchQuery, selectedCategory);
+                catalogLoaded = true;
+                binding.catalogFilters.setVisibility(products.isEmpty() ? View.GONE : View.VISIBLE);
+                renderResults();
             }
 
             @Override
             public void onError(ApiError error) {
                 if (binding != null) {
-                    showState(error.getUserMessage(requireContext()), true);
+                    showState(error.getUserMessage(requireContext()), binding.catalogRetryButton);
                 }
             }
         });
     }
 
-    private void showState(String message, boolean allowRetry) {
+    private void configureCategories(List<ProductoDto> products) {
+        Set<String> distinctCategories = new LinkedHashSet<>();
+        for (ProductoDto product : products) {
+            distinctCategories.add(product.getCategoria());
+        }
+
+        List<String> categories = new ArrayList<>(distinctCategories);
+        int selectedPosition = categories.indexOf(selectedCategory) + 1;
+        if (selectedPosition == 0) {
+            selectedCategory = null;
+        }
+        categories.add(0, getString(R.string.catalog_all_categories));
+
+        ArrayAdapter<String> options = new ArrayAdapter<>(
+                requireContext(), android.R.layout.simple_spinner_item, categories
+        );
+        options.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        binding.catalogCategory.setOnItemSelectedListener(null);
+        binding.catalogCategory.setAdapter(options);
+        binding.catalogCategory.setSelection(selectedPosition);
+        binding.catalogCategory.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                selectedCategory = position == 0 ? null : categories.get(position);
+                applyFilters();
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {
+            }
+        });
+    }
+
+    private void clearFilters() {
+        selectedCategory = null;
+        binding.catalogCategory.setSelection(0);
+        binding.catalogSearch.setQuery("", false);
+        binding.catalogSearch.clearFocus();
+        applyFilters();
+    }
+
+    private void applyFilters() {
+        if (catalogLoaded) {
+            adapter.filterProducts(searchQuery, selectedCategory);
+            renderResults();
+        }
+    }
+
+    private void renderResults() {
+        if (!adapter.hasCatalogProducts()) {
+            showState(getString(R.string.catalog_empty), null);
+        } else if (adapter.getItemCount() == 0) {
+            showState(getString(R.string.catalog_no_matches), binding.catalogClearFiltersButton);
+        } else {
+            binding.catalogStateContainer.setVisibility(View.GONE);
+            binding.catalogList.setVisibility(View.VISIBLE);
+        }
+    }
+
+    private void showState(String message, @Nullable View action) {
         binding.catalogList.setVisibility(View.GONE);
         binding.catalogStateContainer.setVisibility(View.VISIBLE);
         binding.catalogStateMessage.setText(message);
-        binding.catalogRetryButton.setVisibility(allowRetry ? View.VISIBLE : View.GONE);
+        binding.catalogRetryButton.setVisibility(action == binding.catalogRetryButton ? View.VISIBLE : View.GONE);
+        binding.catalogClearFiltersButton.setVisibility(
+                action == binding.catalogClearFiltersButton ? View.VISIBLE : View.GONE
+        );
     }
 
     private boolean addToBasket(ProductoDto product, int quantity) {
+        return BasketActions.addProduct(
+                this, basketDatabase, product.getId(), product.getNombre(),
+                product.getPrecio(), quantity, product.getImagenUrl()
+        );
+    }
+
+    private boolean setFavorite(ProductoDto product, boolean favorite) {
         try {
-            basketDatabase.addOrAccumulateItem(
-                    product.getId(),
-                    product.getNombre(),
-                    product.getPrecio(),
-                    quantity,
-                    product.getImagenUrl()
-            );
-
-            Snackbar.make(
-                            binding.getRoot(),
-                            getString(
-                                    R.string.catalog_added_to_basket,
-                                    quantity,
-                                    product.getNombre()
-                            ),
-                            Snackbar.LENGTH_LONG
-                    )
-                    .setAction(R.string.catalog_view_basket, ignored -> startActivity(
-                            new Intent(requireContext(), LocalBasketActivity.class)
-                    ))
-                    .show();
-
-            getParentFragmentManager().setFragmentResult(
-                    bottomMenu.REQUEST_BASKET_CHANGED,
-                    Bundle.EMPTY
-            );
+            basketDatabase.setFavorite(new ProductoFavorito(
+                    product.getId(), product.getNombre(), product.getPrecio(),
+                    product.getCategoria(), product.getImagenUrl()
+            ), favorite);
             return true;
         } catch (RuntimeException error) {
-            Snackbar.make(
-                    binding.getRoot(),
-                    R.string.catalog_add_error,
-                    Snackbar.LENGTH_LONG
-            ).show();
+            Snackbar.make(binding.getRoot(), R.string.favorites_save_error, Snackbar.LENGTH_LONG).show();
             return false;
         }
+    }
+
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putString(STATE_QUERY, searchQuery);
+        outState.putString(STATE_CATEGORY, selectedCategory);
     }
 
     @Override

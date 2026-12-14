@@ -11,6 +11,7 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 
 import com.example.loginandroid.ui.fragments.CatalogoFragment;
+import com.example.loginandroid.ui.fragments.FavoritosFragment;
 import com.example.loginandroid.ui.fragments.FreshMarketSection;
 import com.example.loginandroid.ui.fragments.PedidosFragment;
 
@@ -32,13 +33,11 @@ public class MainActivity extends AppCompatActivity {
         });
 
         if (savedInstanceState == null) {
-            showSection(readRequestedSection(getIntent()));
+            showSection(sectionFromName(getIntent().getStringExtra(EXTRA_SECTION)));
         } else {
             Fragment currentFragment = getSupportFragmentManager()
                     .findFragmentById(R.id.mainContentContainer);
-            currentSection = currentFragment instanceof PedidosFragment
-                    ? FreshMarketSection.PEDIDOS
-                    : FreshMarketSection.CATALOGO;
+            currentSection = sectionFromName(currentFragment == null ? null : currentFragment.getTag());
             updateBottomMenu();
         }
     }
@@ -47,7 +46,7 @@ public class MainActivity extends AppCompatActivity {
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
-        showSection(readRequestedSection(intent));
+        showSection(sectionFromName(intent.getStringExtra(EXTRA_SECTION)));
     }
 
     public void showSection(FreshMarketSection section) {
@@ -58,17 +57,24 @@ public class MainActivity extends AppCompatActivity {
 
         Fragment currentFragment = getSupportFragmentManager()
                 .findFragmentById(R.id.mainContentContainer);
-        if ((section == FreshMarketSection.CATALOGO && currentFragment instanceof CatalogoFragment)
-                || (section == FreshMarketSection.PEDIDOS
-                && currentFragment instanceof PedidosFragment)) {
+        if (currentFragment != null && section.name().equals(currentFragment.getTag())) {
             currentSection = section;
             updateBottomMenu();
             return;
         }
 
-        Fragment destination = section == FreshMarketSection.PEDIDOS
-                ? new PedidosFragment()
-                : new CatalogoFragment();
+        Fragment destination;
+        switch (section) {
+            case FAVORITOS:
+                destination = new FavoritosFragment();
+                break;
+            case PEDIDOS:
+                destination = new PedidosFragment();
+                break;
+            default:
+                destination = new CatalogoFragment();
+                break;
+        }
         getSupportFragmentManager()
                 .beginTransaction()
                 .setReorderingAllowed(true)
@@ -82,9 +88,11 @@ public class MainActivity extends AppCompatActivity {
         return currentSection;
     }
 
-    private FreshMarketSection readRequestedSection(Intent intent) {
-        String requested = intent == null ? null : intent.getStringExtra(EXTRA_SECTION);
-        if (FreshMarketSection.PEDIDOS.name().equals(requested)) {
+    private static FreshMarketSection sectionFromName(String name) {
+        if (FreshMarketSection.FAVORITOS.name().equals(name)) {
+            return FreshMarketSection.FAVORITOS;
+        }
+        if (FreshMarketSection.PEDIDOS.name().equals(name)) {
             return FreshMarketSection.PEDIDOS;
         }
         return FreshMarketSection.CATALOGO;
