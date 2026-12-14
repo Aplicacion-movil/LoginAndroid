@@ -82,6 +82,14 @@ La URL debe terminar en `/`. También se puede sobrescribir al compilar:
 
 El manifest declara `INTERNET` y `ACCESS_NETWORK_STATE`. El tráfico HTTP sin cifrar está habilitado para trabajar con XAMPP durante el desarrollo; en producción debe usarse HTTPS y deshabilitarse `usesCleartextTraffic`.
 
+## Catálogo remoto y cesta local
+
+`CatalogoFragment` consulta `productos.php` al abrir la aplicación y representa el resultado mediante `RecyclerView` y `CatalogoAdapter`. Cada tarjeta muestra la imagen remota con Picasso, un recurso de sustitución si la carga falla, nombre, categoría, precio en euros, stock y un indicador de favorito. El favorito se conserva mientras vive la pantalla, pero no se persiste; esa persistencia pertenece a la ampliación opcional.
+
+Las cantidades seleccionadas se guardan por ID de producto, no por posición de la fila, para que el reciclado de `ViewHolder` no mezcle contadores. El selector mantiene un mínimo de una unidad y no permite superar el stock mostrado. Al pulsar **Añadir**, SQLite inserta el producto o acumula la cantidad dentro de una transacción, se muestra un `Snackbar` y se recalcula el badge de la cesta con la suma de unidades guardadas.
+
+La pantalla distingue carga, catálogo vacío y error con opción de reintento. La cesta local puede abrirse y modificarse aunque la API o XAMPP no estén disponibles.
+
 ## Backend PHP en XAMPP
 
 El backend requiere PHP 8.1 o superior con la extensión PDO MySQL y una base MySQL o MariaDB. Incluye los endpoints `productos.php`, `crear_pedido.php` e `historial_pedidos.php`, además del script importable `freshmarket_db.sql`.

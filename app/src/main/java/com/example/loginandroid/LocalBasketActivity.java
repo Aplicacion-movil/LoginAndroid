@@ -1,7 +1,7 @@
 package com.example.loginandroid;
 
 import android.os.Bundle;
-import android.widget.TextView;
+import android.view.View;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
@@ -10,7 +10,6 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.loginandroid.database.LocalBasketDDBBHandler;
 import com.example.loginandroid.databinding.LocalBasketActivityBinding;
@@ -21,8 +20,7 @@ import java.util.List;
 
 public class LocalBasketActivity extends AppCompatActivity {
     private LocalBasketActivityBinding binding;
-    private TextView itemCountText;
-    private RecyclerView basketList;
+    private LocalBasketDDBBHandler database;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -32,9 +30,8 @@ public class LocalBasketActivity extends AppCompatActivity {
         binding = LocalBasketActivityBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
-        // Initialize view variables inside onCreate
-        itemCountText = binding.itemsCount;
-        basketList = binding.basketItems;
+        database = new LocalBasketDDBBHandler(getApplicationContext());
+        binding.basketItems.setLayoutManager(new LinearLayoutManager(this));
 
         ViewCompat.setOnApplyWindowInsetsListener(binding.main, (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
@@ -42,21 +39,54 @@ public class LocalBasketActivity extends AppCompatActivity {
             return insets;
         });
 
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        loadBasket();
+    }
+
+    private void loadBasket() {
         try {
-            //this.deleteDatabase(LocalBasketDDBBHandler.DB_NAME);
-            LocalBasketDDBBHandler lbdbh = new LocalBasketDDBBHandler(LocalBasketActivity.this);
-            lbdbh.insertItem(0, "test1", 10.0f, 1, "img");
-            lbdbh.insertItem(1, "test2", 11.0f, 7, "img");
-
-            List<Producto> products = lbdbh.getItems();
-            basketList.setLayoutManager(new LinearLayoutManager(this));
-            ProductAdapter adapter = new ProductAdapter(this, products);
-
-            itemCountText.setText("Total de productos: " + products.size());
-            basketList.setAdapter(adapter);
+            List<Producto> products = database.getItems();
+            binding.basketItems.setAdapter(new ProductAdapter(
+                    this,
+                    products,
+                    this::onBasketChanged
+            ));
+            refreshBasketSummary();
+        } catch (RuntimeException error) {
+            Toast.makeText(this, R.string.basket_load_error, Toast.LENGTH_LONG).show();
         }
-        catch (Exception e) {
-            Toast.makeText(LocalBasketActivity.this, "Error: " + e.getMessage(), Toast.LENGTH_LONG).show();
+    }
+
+    private void onBasketChanged() {
+        refreshBasketSummary();
+        getSupportFragmentManager().setFragmentResult(
+                bottomMenu.REQUEST_BASKET_CHANGED,
+                Bundle.EMPTY
+        );
+    }
+
+    private void refreshBasketSummary() {
+        int totalQuantity = database.getTotalQuantity();
+        binding.itemsCount.setText(getResources().getQuantityString(
+                R.plurals.basket_items_count,
+                totalQuantity,
+                totalQuantity
+        ));
+        binding.emptyBasketMessage.setVisibility(
+                totalQuantity == 0 ? View.VISIBLE : View.GONE
+        );
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (database != null) {
+            database.close();
         }
+        binding = null;
+        super.onDestroy();
     }
 }
