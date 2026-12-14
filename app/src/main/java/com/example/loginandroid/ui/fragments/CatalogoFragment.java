@@ -1,6 +1,5 @@
 package com.example.loginandroid.ui.fragments;
 
-import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -13,11 +12,10 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.widget.SearchView;
 import androidx.fragment.app.Fragment;
 
-import com.example.loginandroid.LocalBasketActivity;
 import com.example.loginandroid.R;
-import com.example.loginandroid.bottomMenu;
 import com.example.loginandroid.database.LocalBasketDDBBHandler;
 import com.example.loginandroid.databinding.FragmentCatalogoBinding;
+import com.example.loginandroid.model.ProductoFavorito;
 import com.example.loginandroid.network.ApiCallback;
 import com.example.loginandroid.network.ApiError;
 import com.example.loginandroid.network.FreshMarketRepository;
@@ -68,7 +66,7 @@ public final class CatalogoFragment extends Fragment {
 
         repository = new FreshMarketRepository(requireContext().getApplicationContext());
         basketDatabase = new LocalBasketDDBBHandler(requireContext().getApplicationContext());
-        adapter = new CatalogoAdapter(this::addToBasket);
+        adapter = new CatalogoAdapter(this::addToBasket, this::setFavorite);
         binding.catalogList.setAdapter(adapter);
         binding.catalogRetryButton.setOnClickListener(ignored -> loadCatalog());
         binding.catalogClearFiltersButton.setOnClickListener(ignored -> clearFilters());
@@ -95,6 +93,16 @@ public final class CatalogoFragment extends Fragment {
         });
 
         loadCatalog();
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        try {
+            adapter.setFavoriteIds(basketDatabase.getFavoriteIds());
+        } catch (RuntimeException error) {
+            Snackbar.make(binding.getRoot(), R.string.favorites_load_error, Snackbar.LENGTH_LONG).show();
+        }
     }
 
     private void loadCatalog() {
@@ -209,40 +217,21 @@ public final class CatalogoFragment extends Fragment {
     }
 
     private boolean addToBasket(ProductoDto product, int quantity) {
+        return BasketActions.addProduct(
+                this, basketDatabase, product.getId(), product.getNombre(),
+                product.getPrecio(), quantity, product.getImagenUrl()
+        );
+    }
+
+    private boolean setFavorite(ProductoDto product, boolean favorite) {
         try {
-            basketDatabase.addOrAccumulateItem(
-                    product.getId(),
-                    product.getNombre(),
-                    product.getPrecio(),
-                    quantity,
-                    product.getImagenUrl()
-            );
-
-            Snackbar.make(
-                            binding.getRoot(),
-                            getString(
-                                    R.string.catalog_added_to_basket,
-                                    quantity,
-                                    product.getNombre()
-                            ),
-                            Snackbar.LENGTH_LONG
-                    )
-                    .setAction(R.string.catalog_view_basket, ignored -> startActivity(
-                            new Intent(requireContext(), LocalBasketActivity.class)
-                    ))
-                    .show();
-
-            getParentFragmentManager().setFragmentResult(
-                    bottomMenu.REQUEST_BASKET_CHANGED,
-                    Bundle.EMPTY
-            );
+            basketDatabase.setFavorite(new ProductoFavorito(
+                    product.getId(), product.getNombre(), product.getPrecio(),
+                    product.getCategoria(), product.getImagenUrl()
+            ), favorite);
             return true;
         } catch (RuntimeException error) {
-            Snackbar.make(
-                    binding.getRoot(),
-                    R.string.catalog_add_error,
-                    Snackbar.LENGTH_LONG
-            ).show();
+            Snackbar.make(binding.getRoot(), R.string.favorites_save_error, Snackbar.LENGTH_LONG).show();
             return false;
         }
     }

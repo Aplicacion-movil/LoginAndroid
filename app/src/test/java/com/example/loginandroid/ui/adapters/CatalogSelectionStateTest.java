@@ -1,8 +1,6 @@
 package com.example.loginandroid.ui.adapters;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 
@@ -32,14 +30,14 @@ public class CatalogSelectionStateTest {
     }
 
     @Test
-    public void favoriteIsTransientAndRemovedWithMissingProduct() {
+    public void retainsQuantitiesOnlyForProductsInTheCatalog() {
         CatalogSelectionState state = new CatalogSelectionState();
 
-        assertTrue(state.toggleFavorite(10));
-        assertTrue(state.isFavorite(10));
-
+        state.increment(10, 5);
+        state.increment(20, 5);
         state.retainProducts(Arrays.asList(20L, 30L));
 
-        assertFalse(state.isFavorite(10));
+        assertEquals(1, state.getQuantity(10));
+        assertEquals(2, state.getQuantity(20));
     }
 }

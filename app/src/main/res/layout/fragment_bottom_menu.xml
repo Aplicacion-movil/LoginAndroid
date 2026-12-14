@@ -12,8 +12,9 @@
 
     <ImageButton
         android:id="@+id/goMainActivity"
-        android:layout_width="80dp"
+        android:layout_width="0dp"
         android:layout_height="64dp"
+        android:layout_weight="1"
         android:background="?attr/selectableItemBackground"
         android:contentDescription="@string/home_open_description"
         android:padding="16dp"
@@ -22,8 +23,9 @@
         app:tint="?attr/colorPrimary" />
 
     <FrameLayout
-        android:layout_width="80dp"
-        android:layout_height="64dp">
+        android:layout_width="0dp"
+        android:layout_height="64dp"
+        android:layout_weight="1">
 
         <ImageButton
             android:id="@+id/goProductsActivity"
@@ -57,13 +59,26 @@
 
     <ImageButton
         android:id="@+id/goOrders"
-        android:layout_width="80dp"
+        android:layout_width="0dp"
         android:layout_height="64dp"
+        android:layout_weight="1"
         android:background="?attr/selectableItemBackground"
         android:contentDescription="@string/orders_open_description"
         android:padding="16dp"
         android:scaleType="fitCenter"
         android:src="@drawable/ic_receipt_long_24"
+        app:tint="?attr/colorPrimary" />
+
+    <ImageButton
+        android:id="@+id/goFavorites"
+        android:layout_width="0dp"
+        android:layout_height="64dp"
+        android:layout_weight="1"
+        android:background="?attr/selectableItemBackground"
+        android:contentDescription="@string/favorites_title"
+        android:padding="16dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_favorite_24"
         app:tint="?attr/colorPrimary" />
 
 </LinearLayout>

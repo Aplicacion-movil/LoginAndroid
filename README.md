@@ -84,7 +84,7 @@ El manifest declara `INTERNET` y `ACCESS_NETWORK_STATE`. El tráfico HTTP sin ci
 
 ## Catálogo remoto y cesta local
 
-`CatalogoFragment` consulta `productos.php` al abrir la aplicación y representa el resultado mediante `RecyclerView` y `CatalogoAdapter`. Cada tarjeta muestra la imagen remota con Picasso, un recurso de sustitución si la carga falla, nombre, categoría, precio en euros, stock y un indicador de favorito. El favorito se conserva mientras vive la pantalla, pero no se persiste; esa persistencia pertenece a la ampliación opcional.
+`CatalogoFragment` consulta `productos.php` al abrir la aplicación y representa el resultado mediante `RecyclerView` y `CatalogoAdapter`. Cada tarjeta muestra la imagen remota con Picasso, un recurso de sustitución si la carga falla, nombre, categoría, precio en euros, stock y un corazón para guardar o quitar el producto de los favoritos.
 
 Las cantidades seleccionadas se guardan por ID de producto, no por posición de la fila, para que el reciclado de `ViewHolder` no mezcle contadores. El selector mantiene un mínimo de una unidad y no permite superar el stock mostrado. Al pulsar **Añadir**, SQLite inserta el producto o acumula la cantidad dentro de una transacción, se muestra un `Snackbar` y se recalcula el badge de la cesta con la suma de unidades guardadas.
 
@@ -96,6 +96,12 @@ La pantalla distingue carga, catálogo vacío y error con opción de reintento. 
 - Los filtros se combinan con una condición AND y se aplican localmente sobre la respuesta completa de `GET productos.php`. Android hace esa petición sin los parámetros opcionales `q` y `categoria`.
 - Borrar la consulta conserva la categoría seleccionada. Elegir **Todas las categorías** conserva la consulta. Si no hay coincidencias, **Limpiar filtros** borra ambos criterios y recupera el catálogo completo.
 - Las cantidades seleccionadas se conservan por ID aunque un filtro oculte el producto. Si reaparece, se puede añadir a la cesta con la cantidad elegida.
+
+### Favoritos sin conexión
+
+El corazón de la tarjeta guarda o elimina el producto en `favoritos_local`, dentro de `freshmarket_local.db`. La migración de SQLite de la versión 1 a la 2 crea esa tabla y conserva el contenido de `carrito_local`. Se guardan el ID, el nombre, el precio, la categoría y la URL de imagen.
+
+**Mis favoritos**, en el menú inferior, lee esos datos de SQLite incluso después de reiniciar la app o perder la conexión. Si la imagen no está disponible, se muestra un recurso de sustitución. **Añadir** acumula una unidad en la cesta y actualiza el contador del menú. El corazón de esta pantalla también permite quitar un favorito.
 
 ## Historial y detalle de pedidos
 
