@@ -3,6 +3,18 @@
     <string name="welcome_title">Tu supermercado, más cerca</string>
     <string name="welcome_description">La base de FreshMarket está lista para incorporar el catálogo, el carrito y la gestión de pedidos.</string>
     <string name="welcome_image_description">Cesta de la compra de FreshMarket</string>
+    <string name="catalog_loading">Cargando el catálogo…</string>
+    <string name="catalog_loading_description">Cargando productos</string>
+    <plurals name="catalog_loaded">
+        <item quantity="one">Catálogo conectado: %1$d producto disponible.</item>
+        <item quantity="other">Catálogo conectado: %1$d productos disponibles.</item>
+    </plurals>
+    <string name="network_error_no_connection">No hay conexión de red. El carrito local sigue disponible.</string>
+    <string name="network_error_timeout">El servidor tarda demasiado en responder. Inténtalo de nuevo.</string>
+    <string name="network_error_server_unreachable">No se puede conectar con FreshMarket. Comprueba XAMPP y la URL del servidor.</string>
+    <string name="network_error_http">El servidor ha respondido con un error (HTTP %1$d).</string>
+    <string name="network_error_invalid_response">La respuesta del servidor no tiene un formato válido.</string>
+    <string name="network_error_unknown">Se ha producido un error de conexión inesperado.</string>
     <!-- Strings used for fragments for navigation -->
     <string name="first_fragment_label">First Fragment</string>
     <string name="second_fragment_label">Second Fragment</string>
