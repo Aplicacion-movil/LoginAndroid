@@ -90,6 +90,13 @@ Las cantidades seleccionadas se guardan por ID de producto, no por posición de 
 
 La pantalla distingue carga, catálogo vacío y error con opción de reintento. La cesta local puede abrirse y modificarse aunque la API o XAMPP no estén disponibles.
 
+### Búsqueda y filtros del catálogo
+
+- El `SearchView` busca por parte del nombre mientras se escribe, ignorando mayúsculas y tildes. El selector muestra las categorías del catálogo descargado y la opción **Todas las categorías**.
+- Los filtros se combinan con una condición AND y se aplican localmente sobre la respuesta completa de `GET productos.php`. Android hace esa petición sin los parámetros opcionales `q` y `categoria`.
+- Borrar la consulta conserva la categoría seleccionada. Elegir **Todas las categorías** conserva la consulta. Si no hay coincidencias, **Limpiar filtros** borra ambos criterios y recupera el catálogo completo.
+- Las cantidades seleccionadas se conservan por ID aunque un filtro oculte el producto. Si reaparece, se puede añadir a la cesta con la cantidad elegida.
+
 ## Historial y detalle de pedidos
 
 El menú inferior permite cambiar entre catálogo, cesta e historial. `PedidosFragment` consulta `historial_pedidos.php` en cada `onResume`, conserva el orden recibido del backend y muestra cada pedido mediante `RecyclerView` con ID, fecha y hora legibles, cliente, número de artículos y total en euros.

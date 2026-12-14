@@ -4,6 +4,8 @@ import android.view.LayoutInflater;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.loginandroid.R;
@@ -12,7 +14,7 @@ import com.example.loginandroid.network.dto.ProductoDto;
 import com.squareup.picasso.Picasso;
 
 import java.text.NumberFormat;
-import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -24,7 +26,8 @@ public final class CatalogoAdapter extends RecyclerView.Adapter<CatalogoAdapter.
         boolean onAddToBasket(ProductoDto product, int quantity);
     }
 
-    private final List<ProductoDto> products = new ArrayList<>();
+    private List<ProductoDto> catalogProducts = Collections.emptyList();
+    private List<ProductoDto> products = Collections.emptyList();
     private final CatalogSelectionState selectionState = new CatalogSelectionState();
     private final OnAddToBasketListener listener;
     private final NumberFormat currencyFormat =
@@ -35,22 +38,47 @@ public final class CatalogoAdapter extends RecyclerView.Adapter<CatalogoAdapter.
         setHasStableIds(true);
     }
 
-    public void submitProducts(List<ProductoDto> newProducts) {
-        int previousSize = products.size();
-        products.clear();
-        if (previousSize > 0) {
-            notifyItemRangeRemoved(0, previousSize);
-        }
-        products.addAll(newProducts);
-        if (!newProducts.isEmpty()) {
-            notifyItemRangeInserted(0, newProducts.size());
-        }
-
+    public void submitCatalog(List<ProductoDto> newProducts, String query, @Nullable String category) {
+        catalogProducts = newProducts;
         Set<Long> activeIds = new HashSet<>();
-        for (ProductoDto product : products) {
+        for (ProductoDto product : catalogProducts) {
             activeIds.add(product.getId());
         }
         selectionState.retainProducts(activeIds);
+        filterProducts(query, category);
+    }
+
+    public void filterProducts(String query, @Nullable String category) {
+        List<ProductoDto> previousProducts = products;
+        List<ProductoDto> filteredProducts = CatalogFilter.apply(catalogProducts, query, category);
+        DiffUtil.DiffResult changes = DiffUtil.calculateDiff(new DiffUtil.Callback() {
+            @Override
+            public int getOldListSize() {
+                return previousProducts.size();
+            }
+
+            @Override
+            public int getNewListSize() {
+                return filteredProducts.size();
+            }
+
+            @Override
+            public boolean areItemsTheSame(int oldPosition, int newPosition) {
+                return previousProducts.get(oldPosition).getId()
+                        == filteredProducts.get(newPosition).getId();
+            }
+
+            @Override
+            public boolean areContentsTheSame(int oldPosition, int newPosition) {
+                return previousProducts.get(oldPosition) == filteredProducts.get(newPosition);
+            }
+        });
+        products = filteredProducts;
+        changes.dispatchUpdatesTo(this);
+    }
+
+    public boolean hasCatalogProducts() {
+        return !catalogProducts.isEmpty();
     }
 
     @Override
