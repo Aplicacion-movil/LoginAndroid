@@ -52,8 +52,11 @@
     <string name="local_basket_title">Carrito Local</string>
     <string name="items_count_label">Total de productos: %d</string>
     <string name="items_count_default">Total de productos: 0</string>
+    <plurals name="basket_items_count">
+        <item quantity="one">%1$d unidad en la cesta</item>
+        <item quantity="other">%1$d unidades en la cesta</item>
+    </plurals>
     <string name="empty_basket_message">El carrito está vacío</string>
-    <string name="empty_basket_subtitle">Agrega productos a tu lista para comenzar a comprar.</string>
     <string name="basket_load_error">No se pudo consultar la cesta local.</string>
     <string name="basket_open_description">Abrir cesta</string>
     <string name="home_open_description">Volver al catálogo</string>
