@@ -27,7 +27,8 @@
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Medium" />
+            app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Medium"
+            app:tint="?attr/colorPrimary" />
 
         <!-- Nombre del Producto -->
         <TextView
@@ -53,7 +54,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="12dp"
             android:layout_marginTop="4dp"
-            android:textColor="?attr/colorPrimary"
+            android:textColor="@color/red"
             android:textStyle="bold"
             app:layout_constraintStart_toEndOf="@id/imgProducto"
             app:layout_constraintTop_toBottomOf="@id/txtNombre"
@@ -64,11 +65,11 @@
             android:id="@+id/btnMinus"
             android:layout_width="32dp"
             android:layout_height="32dp"
-            android:src="@drawable/minus_icon"
-            android:scaleType="fitCenter"
-            android:padding="4dp"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/catalog_decrease_quantity"
+            android:contentDescription="Disminuir cantidad"
+            android:padding="4dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/minus_icon"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toStartOf="@id/txtCantidad"
             app:layout_constraintTop_toTopOf="parent" />
@@ -92,7 +93,7 @@
             android:layout_width="32dp"
             android:layout_height="32dp"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/catalog_increase_quantity"
+            android:contentDescription="Aumentar cantidad"
             android:src="@android:drawable/ic_input_add"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toStartOf="@id/btnDelete"
@@ -105,12 +106,23 @@
             android:layout_height="32dp"
             android:layout_marginStart="4dp"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/basket_remove_product"
+            android:contentDescription="Eliminar producto"
             android:src="@android:drawable/ic_menu_delete"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent"
             app:tint="?attr/colorError" />
+
+        <TextView
+            android:id="@+id/txtPrecioIVA"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:layout_marginTop="4dp"
+            android:textColor="@color/freshmarket_green"
+            app:layout_constraintStart_toEndOf="@+id/txtPrecio"
+            app:layout_constraintTop_toBottomOf="@+id/txtNombre"
+            tools:text="10.00 + IVA" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

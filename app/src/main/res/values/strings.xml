@@ -3,45 +3,6 @@
     <string name="welcome_title">Tu supermercado, más cerca</string>
     <string name="welcome_description">La base de FreshMarket está lista para incorporar el catálogo, el carrito y la gestión de pedidos.</string>
     <string name="welcome_image_description">Cesta de la compra de FreshMarket</string>
-    <string name="catalog_loading">Cargando el catálogo…</string>
-    <string name="catalog_loading_description">Cargando productos</string>
-    <string name="catalog_title">Catálogo</string>
-    <string name="catalog_subtitle">Selecciona la cantidad y añade tus productos a la cesta.</string>
-    <string name="catalog_empty">No hay productos disponibles.</string>
-    <string name="catalog_search_hint">Buscar por nombre</string>
-    <string name="catalog_category_prompt">Filtrar por categoría</string>
-    <string name="catalog_all_categories">Todas las categorías</string>
-    <string name="catalog_no_matches">No hay productos que coincidan con los filtros. Cambia la búsqueda o la categoría.</string>
-    <string name="catalog_clear_filters">Limpiar filtros</string>
-    <string name="catalog_retry">Reintentar</string>
-    <string name="catalog_add">Añadir</string>
-    <string name="catalog_decrease_quantity">Disminuir cantidad</string>
-    <string name="catalog_increase_quantity">Aumentar cantidad</string>
-    <string name="catalog_mark_favorite">Marcar como favorito</string>
-    <string name="catalog_unmark_favorite">Quitar de favoritos</string>
-    <string name="favorites_title">Mis favoritos</string>
-    <string name="favorites_empty">Todavía no tienes favoritos. Marca un producto con el corazón en el catálogo para guardarlo.</string>
-    <string name="favorites_load_error">No se pudieron cargar los favoritos.</string>
-    <string name="favorites_save_error">No se pudo actualizar el favorito.</string>
-    <string name="catalog_product_image">Imagen de %1$s</string>
-    <string name="catalog_product_image_default">Imagen del producto</string>
-    <string name="catalog_added_to_basket">%1$d × %2$s añadido a la cesta.</string>
-    <string name="catalog_add_error">No se pudo añadir el producto a la cesta.</string>
-    <string name="catalog_view_basket">Ver cesta</string>
-    <plurals name="catalog_stock_available">
-        <item quantity="one">%1$d unidad disponible</item>
-        <item quantity="other">%1$d unidades disponibles</item>
-    </plurals>
-    <plurals name="catalog_loaded">
-        <item quantity="one">Catálogo conectado: %1$d producto disponible.</item>
-        <item quantity="other">Catálogo conectado: %1$d productos disponibles.</item>
-    </plurals>
-    <string name="network_error_no_connection">No hay conexión de red. El carrito local sigue disponible.</string>
-    <string name="network_error_timeout">El servidor tarda demasiado en responder. Inténtalo de nuevo.</string>
-    <string name="network_error_server_unreachable">No se puede conectar con FreshMarket. Comprueba XAMPP y la URL del servidor.</string>
-    <string name="network_error_http">El servidor ha respondido con un error (HTTP %1$d).</string>
-    <string name="network_error_invalid_response">La respuesta del servidor no tiene un formato válido.</string>
-    <string name="network_error_unknown">Se ha producido un error de conexión inesperado.</string>
     <!-- Strings used for fragments for navigation -->
     <string name="first_fragment_label">First Fragment</string>
     <string name="second_fragment_label">Second Fragment</string>
@@ -52,41 +13,8 @@
     <string name="local_basket_title">Carrito Local</string>
     <string name="items_count_label">Total de productos: %d</string>
     <string name="items_count_default">Total de productos: 0</string>
-    <plurals name="basket_items_count">
-        <item quantity="one">%1$d unidad en la cesta</item>
-        <item quantity="other">%1$d unidades en la cesta</item>
-    </plurals>
     <string name="empty_basket_message">El carrito está vacío</string>
-    <string name="basket_load_error">No se pudo consultar la cesta local.</string>
-    <string name="basket_open_description">Abrir cesta</string>
-    <string name="home_open_description">Volver al catálogo</string>
-    <string name="orders_open_description">Abrir historial de pedidos</string>
-    <plurals name="basket_badge_description">
-        <item quantity="one">Cesta, %1$d unidad</item>
-        <item quantity="other">Cesta, %1$d unidades</item>
-    </plurals>
-    <string name="basket_badge_many">99+</string>
-    <string name="basket_product_image">Imagen de %1$s</string>
-    <string name="basket_remove_product">Eliminar producto</string>
-    <!-- Strings used for order history -->
-    <string name="orders_title">Pedidos</string>
-    <string name="orders_subtitle">Consulta tus pedidos tramitados y el detalle de cada compra.</string>
-    <string name="orders_loading_description">Cargando historial de pedidos</string>
-    <string name="orders_empty">Todavía no hay pedidos tramitados.</string>
-    <string name="orders_retry">Reintentar</string>
-    <string name="order_id">Pedido #%1$d</string>
-    <string name="order_customer">Cliente: %1$s</string>
-    <string name="order_address">Dirección: %1$s</string>
-    <string name="order_total">Total: %1$s</string>
-    <string name="order_open_details">Abrir detalles del pedido %1$d, %2$s, total %3$s</string>
-    <plurals name="order_item_count">
-        <item quantity="one">%1$d artículo</item>
-        <item quantity="other">%1$d artículos</item>
-    </plurals>
-    <string name="order_products_title">Productos</string>
-    <string name="order_line_quantity_price">%1$d × %2$s</string>
-    <string name="order_line_subtotal">Subtotal: %1$s</string>
-    <string name="dialog_close">Cerrar</string>
+    <string name="empty_basket_subtitle">Agrega productos a tu lista para comenzar a comprar.</string>
     <string name="fab_add_item">Añadir producto</string>
     <!-- TODO: Remove or change this placeholder text -->
     <string name="hello_blank_fragment">Hello blank fragment</string>
