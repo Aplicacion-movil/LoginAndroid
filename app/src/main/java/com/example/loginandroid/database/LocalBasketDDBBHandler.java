@@ -190,6 +190,13 @@ public class LocalBasketDDBBHandler extends SQLiteOpenHelper {
         }
     }
 
+    public long getNextProductId() {
+        SQLiteDatabase db = getReadableDatabase();
+        try (Cursor cursor = db.rawQuery("SELECT COALESCE(MAX(" + PROD_ID_COL + "), 0) FROM " + TABLE_NAME, null)) {
+            return cursor.moveToFirst() ? cursor.getLong(0) + 1 : 1;
+        }
+    }
+
     public int getTotalQuantity() {
         SQLiteDatabase db = getReadableDatabase();
         try (Cursor cursor = db.rawQuery(
