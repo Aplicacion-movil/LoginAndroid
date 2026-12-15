@@ -43,6 +43,7 @@ public class LocalBasketActivity extends AppCompatActivity {
         ViewCompat.setOnApplyWindowInsetsListener(binding.main, (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
+
             return insets;
         });
 
@@ -93,14 +94,17 @@ public class LocalBasketActivity extends AppCompatActivity {
             }
 
             double price;
+
             try {
                 price = Double.parseDouble(priceStr);
             } catch (NumberFormatException e) {
                 etPrice.setError("Introduce un precio válido");
+
                 return;
             }
 
             int quantity = 1;
+
             try {
                 quantity = Integer.parseInt(quantStr);
             } catch (NumberFormatException ignored) {}
@@ -123,10 +127,10 @@ public class LocalBasketActivity extends AppCompatActivity {
 
         if (products.isEmpty()) {
             basketList.setVisibility(View.GONE);
-            binding.emptyStateView.emptyStateLayout.setVisibility(View.VISIBLE);
+            binding.emptyStateView.getRoot().setVisibility(View.VISIBLE);
         } else {
             basketList.setVisibility(View.VISIBLE);
-            binding.emptyStateView.emptyStateLayout.setVisibility(View.GONE);
+            binding.emptyStateView.getRoot().setVisibility(View.GONE);
         }
     }
 }
