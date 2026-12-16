@@ -30,20 +30,28 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.Producto
     private LocalBasketDDBBHandler dbHandler;
     private OnItemDeletedListener listener;
 
-    public ProductAdapter(Context context, List<Producto> listaProductos, OnItemDeletedListener listener) {
+    private boolean isInfoRow;
+
+    public ProductAdapter(Context context, List<Producto> listaProductos, OnItemDeletedListener listener, boolean isInfoRow) {
         this.listaProductos = listaProductos;
         this.dbHandler = new LocalBasketDDBBHandler(context);
         this.listener = listener;
+        this.isInfoRow = isInfoRow;
     }
 
     public ProductAdapter(Context context, List<Producto> listaProductos) {
-        this(context, listaProductos, null);
+        this(context, listaProductos, null, false);
     }
 
     @NonNull
     @Override
     public ProductoViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.recyclerview_row, parent, false);
+        View view;
+
+        if (!isInfoRow)
+            view = LayoutInflater.from(parent.getContext()).inflate(R.layout.recyclerview_row, parent, false);
+        else
+            view = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_info_row, parent, false);
 
         return new ProductoViewHolder(view);
     }
@@ -57,59 +65,69 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.Producto
         holder.nombre.setText(producto.getName());
         holder.precio.setText(String.format(Locale.getDefault(), "%.2f €", price));
         holder.precioIVA.setText(String.format(Locale.getDefault(), "%.2f €", price * 1.1));
-        holder.cantidad.setText(String.valueOf(producto.getQuantity()));
+        holder.cantidad.setText(isInfoRow ? "x" + producto.getQuantity() : String.valueOf(producto.getQuantity()));
 
-        // 1. INCREASE (+) BUTTON CLICK
-        holder.btnPlus.setOnClickListener(v -> {
-            int currentPos = holder.getAdapterPosition();
+        if (!isInfoRow) {
+            // 1. INCREASE (+) BUTTON CLICK
+            holder.btnPlus.setOnClickListener(v -> {
+                int currentPos = holder.getAdapterPosition();
 
-            if (currentPos != RecyclerView.NO_POSITION) {
-                int newQty = producto.getQuantity() + 1;
+                if (currentPos != RecyclerView.NO_POSITION) {
+                    int newQty = producto.getQuantity() + 1;
 
-                // Update SQLite database
-                dbHandler.updateProduct((int)producto.getId(), producto.getName(), (float)producto.getPrice(), newQty, producto.getImage());
+                    // Update SQLite database
+                    dbHandler.updateProduct((int)producto.getId(), producto.getName(), (float)producto.getPrice(), newQty, producto.getImage());
 
-                // Update local list and UI
-                listaProductos.set(currentPos, new Producto(producto.getId(), producto.getProductId(), producto.getName(), producto.getPrice(), newQty, producto.getImage()));
-                notifyItemChanged(currentPos);
-            }
-        });
-
-        // 2. DECREASE (-) BUTTON CLICK
-        holder.btnMinus.setOnClickListener(v -> {
-            int currentPos = holder.getAdapterPosition();
-
-            if (currentPos != RecyclerView.NO_POSITION && producto.getQuantity() > 1) {
-                int newQty = producto.getQuantity() - 1;
-
-                // Update SQLite database
-                dbHandler.updateProduct((int)producto.getId(), producto.getName(), (float)producto.getPrice(), newQty, producto.getImage());
-
-                // Update local list and UI
-                listaProductos.set(currentPos, new Producto(producto.getId(), producto.getProductId(), producto.getName(), producto.getPrice(), newQty, producto.getImage()));
-                notifyItemChanged(currentPos);
-            }
-        });
-
-        // 3. DELETE BUTTON CLICK
-        holder.btnDelete.setOnClickListener(v -> {
-            int currentPos = holder.getAdapterPosition();
-
-            if (currentPos != RecyclerView.NO_POSITION) {
-                // Delete from SQLite database
-                dbHandler.deleteProduct((int)producto.getId());
-
-                // Remove from local list and update RecyclerView UI
-                listaProductos.remove(currentPos);
-                notifyItemRemoved(currentPos);
-
-                if (listener != null) {
-                    listener.onItemDeleted();
+                    // Update local list and UI
+                    listaProductos.set(currentPos, new Producto(producto.getId(), producto.getProductId(), producto.getName(), producto.getPrice(), newQty, producto.getImage()));
+                    notifyItemChanged(currentPos);
                 }
+            });
 
-                notifyItemRangeChanged(currentPos, listaProductos.size());
+            // 2. DECREASE (-) BUTTON CLICK
+            holder.btnMinus.setOnClickListener(v -> {
+                int currentPos = holder.getAdapterPosition();
+
+                if (currentPos != RecyclerView.NO_POSITION && producto.getQuantity() > 1) {
+                    int newQty = producto.getQuantity() - 1;
+
+                    // Update SQLite database
+                    dbHandler.updateProduct((int)producto.getId(), producto.getName(), (float)producto.getPrice(), newQty, producto.getImage());
+
+                    // Update local list and UI
+                    listaProductos.set(currentPos, new Producto(producto.getId(), producto.getProductId(), producto.getName(), producto.getPrice(), newQty, producto.getImage()));
+                    notifyItemChanged(currentPos);
+                }
+            });
+
+            // 3. DELETE BUTTON CLICK
+            holder.btnDelete.setOnClickListener(v -> {
+                int currentPos = holder.getAdapterPosition();
+
+                if (currentPos != RecyclerView.NO_POSITION) {
+                    // Delete from SQLite database
+                    dbHandler.deleteProduct((int)producto.getId());
+
+                    // Remove from local list and update RecyclerView UI
+                    listaProductos.remove(currentPos);
+                    notifyItemRemoved(currentPos);
+
+                    if (listener != null) {
+                        listener.onItemDeleted();
+                    }
+
+                    notifyItemRangeChanged(currentPos, listaProductos.size());
+                }
+            });
+        }
+        else {
+            double ivaPrice = producto.getPrice() * 1.1;
+            double totalPrice = ivaPrice * producto.getQuantity();
+
+            if (holder.precioTotal != null) {
+                holder.precioTotal.setText(String.format(Locale.getDefault(), "%.2f €", totalPrice));
             }
-        });
+        }
     }
 
     @Override
@@ -118,7 +136,7 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.Producto
     }
 
     public static class ProductoViewHolder extends RecyclerView.ViewHolder {
-        TextView nombre, precio, cantidad, precioIVA;
+        TextView nombre, precio, cantidad, precioIVA, precioTotal;
         ImageButton btnPlus, btnMinus, btnDelete;
 
         public ProductoViewHolder(@NonNull View itemView) {
@@ -127,6 +145,7 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.Producto
             precio = itemView.findViewById(R.id.txtPrecio);
             precioIVA = itemView.findViewById(R.id.txtPrecioIVA);
             cantidad = itemView.findViewById(R.id.txtCantidad);
+            precioTotal = itemView.findViewById(R.id.txtPrecioTotal);
             btnPlus = itemView.findViewById(R.id.btnPlus);
             btnMinus = itemView.findViewById(R.id.btnMinus);
             btnDelete = itemView.findViewById(R.id.btnDelete);

@@ -88,6 +88,13 @@
     <string name="order_line_subtotal">Subtotal: %1$s</string>
     <string name="dialog_close">Cerrar</string>
     <string name="fab_add_item">Añadir producto</string>
+
+    <!-- Strings used for Confirm Basket -->
+    <string name="confirm_basket_title">Confirmar Pedido</string>
+    <string name="confirm_basket_subtitle">Revisa los productos de tu cesta antes de tramitar el pedido.</string>
+    <string name="btn_confirm_order">Confirmar Pedido</string>
+    <string name="btn_cancel_order">Cancelar</string>
+
     <!-- TODO: Remove or change this placeholder text -->
     <string name="hello_blank_fragment">Hello blank fragment</string>
 </resources>

@@ -64,7 +64,7 @@
             app:layout_constraintStart_toStartOf="parent"/>
 
         <Button
-            android:id="@+id/add_item"
+            android:id="@+id/confirm_button"
             android:layout_width="55dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="468dp"

@@ -78,8 +78,9 @@ public class bottomMenu extends Fragment {
 
     private void navigateTo(FreshMarketSection section) {
         if (getActivity() instanceof MainActivity) {
-            ((MainActivity) requireActivity()).showSection(section);
+            ((MainActivity)requireActivity()).showSection(section);
             setSelectedSection(section);
+
             return;
         }
 
