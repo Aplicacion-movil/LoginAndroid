@@ -27,6 +27,8 @@ Configuración Android del módulo `app`:
 3. Selecciona un emulador o dispositivo con Android 7.0 (API 24) o superior.
 4. Ejecuta la configuración `app`.
 
+Si usas XAMPP con Android 17, sigue los pasos para [conectar el emulador mediante ADB](#xampp-con-el-emulador-android-17).
+
 También puedes comprobar la compilación desde PowerShell:
 
 ```powershell
@@ -65,7 +67,7 @@ Se distinguen falta de red, servidor inaccesible, timeout, código HTTP de error
 
 ### URL base local
 
-- Emulador de Android Studio: `http://10.0.2.2/freshmarket_api/`. Dentro del emulador, `localhost` es el propio emulador.
+- Emulador de Android Studio: `http://10.0.2.2/freshmarket_api/` por defecto. En Android 17, usa el [reenvío por ADB](#xampp-con-el-emulador-android-17) para el backend local.
 - Dispositivo físico: `http://IP_LOCAL_DEL_PC/freshmarket_api/`, por ejemplo `http://192.168.1.34/freshmarket_api/`. El PC y el móvil deben estar en la misma red y Apache debe estar permitido en el firewall.
 
 La URL predeterminada es la del emulador. Para usar otra sin modificar código, añade esta línea al archivo local y no versionado `local.properties`:
@@ -81,6 +83,29 @@ La URL debe terminar en `/`. También se puede sobrescribir al compilar:
 ```
 
 El manifest declara `INTERNET` y `ACCESS_NETWORK_STATE`. El tráfico HTTP sin cifrar está habilitado para trabajar con XAMPP durante el desarrollo; en producción debe usarse HTTPS y deshabilitarse `usesCleartextTraffic`.
+
+### XAMPP con el emulador Android 17
+
+FreshMarket apunta al SDK 37. Android 17 exige el permiso `ACCESS_LOCAL_NETWORK` para acceder a la red local, por lo que la app puede agotar el tiempo de espera al consultar `10.0.2.2` aunque el catálogo funcione desde Windows. Para desarrollo, ADB permite conectar el puerto `18080` del emulador al puerto `80` de Apache en Windows. [Permiso de red local](https://developer.android.com/privacy-and-security/local-network-permission), [reenvío mediante ADB](https://developer.android.com/develop/ui/views/layout/webapps/access-local-server)
+
+1. Inicia Apache y MySQL en XAMPP. Abre [el catálogo de la API](http://localhost/freshmarket_api/productos.php) en Windows y comprueba que devuelve `"estado": "ok"`.
+2. Con el emulador iniciado, ejecuta este comando en PowerShell.
+
+   ```powershell
+   & "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" reverse tcp:18080 tcp:80
+   ```
+
+   Si instalaste el SDK en otra carpeta, usa la ruta de `sdk.dir` de `local.properties` para localizar `platform-tools\adb.exe`.
+
+3. Añade o actualiza esta línea en el archivo local `local.properties` del proyecto. Conserva la barra final de la URL.
+
+   ```properties
+   FRESHMARKET_BASE_URL=http://127.0.0.1:18080/freshmarket_api/
+   ```
+
+4. Pulsa **Run** en Android Studio para recompilar e instalar `app`, y comprueba que se muestran los productos en **Catálogo**.
+
+Cada vez que reinicies el emulador, vuelve a ejecutar el comando `adb reverse` antes de abrir FreshMarket. La URL queda guardada en `local.properties`.
 
 ## Catálogo remoto y cesta local
 
