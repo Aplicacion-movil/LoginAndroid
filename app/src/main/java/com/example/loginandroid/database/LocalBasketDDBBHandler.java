@@ -280,4 +280,14 @@ public class LocalBasketDDBBHandler extends SQLiteOpenHelper {
             throw new RuntimeException(e);
         }
     }
+
+    public void clearBasket() {
+        try {
+            SQLiteDatabase db = this.getWritableDatabase();
+            db.delete(TABLE_NAME, null, null);
+            db.close();
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
 }

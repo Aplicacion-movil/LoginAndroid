@@ -65,10 +65,25 @@ public class LocalBasketActivity extends AppCompatActivity {
         }
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+
+        if (lbdbh != null) {
+            refreshProducts();
+        }
+    }
+
     private void confirmBasket() {
-        Intent intent = new Intent(LocalBasketActivity.this, ConfirmBasketActivity.class);
-        intent.putExtra("TOTAL_ITEMS", products.size());
-        startActivity(intent);
+        if (!lbdbh.getItems().isEmpty()) {
+            Intent intent = new Intent(LocalBasketActivity.this, ConfirmBasketActivity.class);
+            intent.putExtra("TOTAL_ITEMS", products.size());
+
+            startActivity(intent);
+        }
+        else {
+            Toast.makeText(LocalBasketActivity.this, "Error: Basket is empty", Toast.LENGTH_LONG).show();
+        }
     }
 
     private void refreshProducts() {

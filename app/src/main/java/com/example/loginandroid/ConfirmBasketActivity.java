@@ -17,6 +17,14 @@ import com.example.loginandroid.databinding.ConfirmBasketActivityBinding;
 import com.example.loginandroid.model.Producto;
 import com.example.loginandroid.model.adapters.ProductAdapter;
 
+import com.example.loginandroid.network.ApiCallback;
+import com.example.loginandroid.network.ApiError;
+import com.example.loginandroid.network.FreshMarketRepository;
+import com.example.loginandroid.network.dto.CrearPedidoRequest;
+import com.example.loginandroid.network.dto.CrearPedidoResponse;
+import com.example.loginandroid.network.dto.LineaPedidoRequest;
+
+import java.util.ArrayList;
 import java.util.List;
 
 public class ConfirmBasketActivity extends AppCompatActivity {
@@ -55,12 +63,55 @@ public class ConfirmBasketActivity extends AppCompatActivity {
         itemList.setAdapter(adapter);
 
         // Cancel order button
-        binding.btnCancelOrder.setOnClickListener(v -> finish());
+        binding.btnCancelOrder.setOnClickListener(v -> {
+            Toast.makeText(ConfirmBasketActivity.this, "¡Pedido cancelado!", Toast.LENGTH_SHORT).show();
+
+            finish();
+        });
 
         // Confirm order button
         binding.btnConfirmOrder.setOnClickListener(v -> {
-            Toast.makeText(ConfirmBasketActivity.this, "¡Pedido confirmado correctamente!", Toast.LENGTH_SHORT).show();
-            finish();
+            try {
+                List<LineaPedidoRequest> lines = new ArrayList<>();
+
+                for (Producto item : products) {
+                    lines.add(new LineaPedidoRequest(item.getProductId(), item.getQuantity(), item.getPrice()));
+                }
+
+                double subtotal = 0.0;
+
+                for (Producto item : products) {
+                    subtotal += item.getPrice() * item.getQuantity();
+                }
+
+                double total = Math.round((subtotal * 1.10) * 100.0) / 100.0;
+
+
+                CrearPedidoRequest request = new CrearPedidoRequest("test", "2002", total, lines);
+
+                FreshMarketRepository repository = new FreshMarketRepository(this);
+                repository.createOrder(request, new ApiCallback<CrearPedidoResponse>() {
+                    @Override
+                    public void onSuccess(CrearPedidoResponse data) {
+                        // 1. Clear local SQLite basket since the order was successfully created on the server
+                        lbdbh.clearBasket();
+
+                        // 2. Show success toast and finish
+                        Toast.makeText(ConfirmBasketActivity.this, "¡Pedido realizado con éxito!", Toast.LENGTH_SHORT).show();
+
+                        finish();
+                    }
+
+                    @Override
+                    public void onError(ApiError error) {
+                        // Show the API error message to the user
+                        Toast.makeText(ConfirmBasketActivity.this, error.getUserMessage(ConfirmBasketActivity.this), Toast.LENGTH_LONG).show();
+                    }
+                });
+            }
+            catch (Exception e) {
+                Toast.makeText(ConfirmBasketActivity.this, "Error: " + e.getMessage(), Toast.LENGTH_LONG).show();
+            }
         });
     }
 }
