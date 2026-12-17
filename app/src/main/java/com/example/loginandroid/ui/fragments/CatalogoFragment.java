@@ -12,6 +12,7 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.widget.SearchView;
 import androidx.fragment.app.Fragment;
 
+import com.example.loginandroid.MainActivity;
 import com.example.loginandroid.R;
 import com.example.loginandroid.database.LocalBasketDDBBHandler;
 import com.example.loginandroid.databinding.FragmentCatalogoBinding;
@@ -68,7 +69,13 @@ public final class CatalogoFragment extends Fragment {
         basketDatabase = new LocalBasketDDBBHandler(requireContext().getApplicationContext());
         adapter = new CatalogoAdapter(this::addToBasket, this::setFavorite);
         binding.catalogList.setAdapter(adapter);
-        binding.catalogRetryButton.setOnClickListener(ignored -> loadCatalog());
+        binding.catalogRetryButton.setOnClickListener(ignored -> {
+            if (!((MainActivity) requireActivity()).requestLocalNetworkAccess()) {
+                loadCatalog();
+            }
+        });
+        getParentFragmentManager().setFragmentResultListener(
+                MainActivity.REQUEST_NETWORK_GRANTED, getViewLifecycleOwner(), (key, result) -> loadCatalog());
         binding.catalogClearFiltersButton.setOnClickListener(ignored -> clearFilters());
 
         if (savedInstanceState != null) {

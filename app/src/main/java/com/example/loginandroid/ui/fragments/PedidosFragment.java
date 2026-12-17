@@ -9,6 +9,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
+import com.example.loginandroid.MainActivity;
 import com.example.loginandroid.R;
 import com.example.loginandroid.databinding.FragmentPedidosBinding;
 import com.example.loginandroid.network.ApiCallback;
@@ -50,7 +51,13 @@ public final class PedidosFragment extends Fragment {
         repository = new FreshMarketRepository(requireContext().getApplicationContext());
         adapter = new PedidosAdapter(this::showOrderDetail);
         binding.ordersList.setAdapter(adapter);
-        binding.ordersRetryButton.setOnClickListener(ignored -> loadHistory());
+        binding.ordersRetryButton.setOnClickListener(ignored -> {
+            if (!((MainActivity) requireActivity()).requestLocalNetworkAccess()) {
+                loadHistory();
+            }
+        });
+        getParentFragmentManager().setFragmentResultListener(
+                MainActivity.REQUEST_NETWORK_GRANTED, getViewLifecycleOwner(), (key, result) -> loadHistory());
     }
 
     @Override

@@ -11,6 +11,7 @@ import com.example.loginandroid.R;
 public final class ApiError {
     public enum Type {
         NO_NETWORK,
+        LOCAL_NETWORK_PERMISSION,
         TIMEOUT,
         SERVER_UNREACHABLE,
         HTTP,
@@ -63,6 +64,8 @@ public final class ApiError {
         switch (type) {
             case NO_NETWORK:
                 return context.getString(R.string.network_error_no_connection);
+            case LOCAL_NETWORK_PERMISSION:
+                return context.getString(R.string.network_error_local_permission);
             case TIMEOUT:
                 return context.getString(R.string.network_error_timeout);
             case SERVER_UNREACHABLE:

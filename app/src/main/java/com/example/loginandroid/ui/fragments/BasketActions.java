@@ -1,13 +1,11 @@
 package com.example.loginandroid.ui.fragments;
 
-import android.content.Intent;
 import android.os.Bundle;
 
 import androidx.fragment.app.Fragment;
 
-import com.example.loginandroid.LocalBasketActivity;
+import com.example.loginandroid.MainActivity;
 import com.example.loginandroid.R;
-import com.example.loginandroid.bottomMenu;
 import com.example.loginandroid.database.LocalBasketDDBBHandler;
 import com.google.android.material.snackbar.Snackbar;
 
@@ -31,11 +29,14 @@ final class BasketActions {
                         fragment.getString(R.string.catalog_added_to_basket, quantity, name),
                         Snackbar.LENGTH_LONG
                 )
-                .setAction(R.string.catalog_view_basket, ignored -> fragment.startActivity(
-                        new Intent(fragment.requireContext(), LocalBasketActivity.class)
-                ))
+                .setAnchorView(R.id.bottomNavigation)
+                .setAction(R.string.catalog_view_basket, ignored -> {
+                    if (fragment.getActivity() instanceof MainActivity) {
+                        ((MainActivity) fragment.getActivity()).showSection(FreshMarketSection.CARRITO);
+                    }
+                })
                 .show();
-        fragment.getParentFragmentManager().setFragmentResult(bottomMenu.REQUEST_BASKET_CHANGED, Bundle.EMPTY);
+        fragment.getParentFragmentManager().setFragmentResult(MainActivity.REQUEST_BASKET_CHANGED, Bundle.EMPTY);
         return true;
     }
 }

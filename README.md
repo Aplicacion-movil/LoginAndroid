@@ -1,6 +1,8 @@
 # FreshMarket
 
-FreshMarket es la base de una aplicación Android para consultar un catálogo de supermercado, mantener un carrito local y gestionar pedidos. Este primer incremento conserva el módulo `app` y el Gradle Wrapper del proyecto original, y prepara la estructura sobre la que se implementarán fragments, adaptadores, SQLite y la API REST.
+FreshMarket es una aplicación Android para consultar un catálogo de supermercado, mantener una cesta local y gestionar pedidos. Incluye favoritos persistentes, búsqueda por nombre y filtros de categoría.
+
+La [memoria técnica](Memoria_FreshMarket.pdf) recoge la instalación, la arquitectura y las capturas del flujo de compra.
 
 ## Requisitos
 
@@ -43,11 +45,13 @@ El código se organiza bajo `app/src/main/java/com/example/loginandroid`:
 
 - `model`: `Producto`, `ItemCarrito` y `Pedido`.
 - `ui/fragments`: destinos principales de la aplicación.
-- `ui/adapters`: contratos para las acciones de los futuros `RecyclerView`.
-- `database`: contrato inicial para la persistencia local SQLite.
-- `network`: configuración inicial del cliente de red.
+- `ui/adapters`: adaptadores de los `RecyclerView`.
+- `database`: persistencia SQLite de la cesta y los favoritos.
+- `network`: cliente Retrofit, contratos JSON y gestión de errores.
 
 La interfaz usa Material Design, `ConstraintLayout`, recursos vectoriales y textos externalizados en `res/values/strings.xml`.
+
+`MainActivity` aloja el catálogo, la cesta, los pedidos y los favoritos en un `FragmentContainerView`. La barra `BottomNavigationView` indica la sección activa y muestra el número de unidades guardadas en la cesta.
 
 Todo el código de la aplicación y de las pruebas está escrito en Java. Los scripts de compilación utilizan la sintaxis Groovy de Gradle (`build.gradle` y `settings.gradle`).
 
@@ -61,7 +65,7 @@ La aplicación usa Retrofit 3 con el convertidor Gson. `FreshMarketApi` declara 
 | `createOrder(order, callback)` | `POST crear_pedido.php` | `CrearPedidoResponse` |
 | `getOrderHistory(customer, callback)` | `GET historial_pedidos.php?cliente=` | `HistorialPedidosResponse` |
 
-Las peticiones usan `Call.enqueue`, por lo que la conexión, la lectura y el parseo JSON se realizan fuera del hilo de interfaz. El callback `onLoadingChanged` permite mostrar un `ProgressBar`; `MainActivity` contiene un ejemplo real al cargar el catálogo. Las llamadas se pueden cancelar al destruir la pantalla.
+Las peticiones usan `Call.enqueue`, por lo que la conexión, la lectura y el parseo JSON se realizan fuera del hilo de interfaz. El catálogo y el historial muestran un indicador de progreso y cancelan la petición al destruir la pantalla.
 
 Se distinguen falta de red, servidor inaccesible, timeout, código HTTP de error, respuesta vacía o JSON inválido. Los errores HTTP intentan mostrar el campo `mensaje` devuelto por PHP y el resto usa textos comprensibles de `strings.xml`. La capa remota no abre ni modifica `LocalBasketDDBBHandler`: si XAMPP no responde, el carrito SQLite sigue disponible.
 
@@ -86,7 +90,7 @@ El manifest declara `INTERNET` y `ACCESS_NETWORK_STATE`. El tráfico HTTP sin ci
 
 ### XAMPP con el emulador Android 17
 
-FreshMarket apunta al SDK 37. Android 17 exige el permiso `ACCESS_LOCAL_NETWORK` para acceder a la red local, por lo que la app puede agotar el tiempo de espera al consultar `10.0.2.2` aunque el catálogo funcione desde Windows. Para desarrollo, ADB permite conectar el puerto `18080` del emulador al puerto `80` de Apache en Windows. [Permiso de red local](https://developer.android.com/privacy-and-security/local-network-permission), [reenvío mediante ADB](https://developer.android.com/develop/ui/views/layout/webapps/access-local-server)
+FreshMarket apunta al SDK 37. Al conectar por primera vez con una IP de red local, Android 17 solicita el permiso de red local. Concédelo para acceder a XAMPP desde el emulador o un dispositivo físico en la misma red. La cesta SQLite sigue disponible si se deniega el permiso. Como alternativa para el emulador, ADB puede conectar el puerto `18080` al puerto `80` de Apache en Windows. [Permiso de red local](https://developer.android.com/privacy-and-security/local-network-permission), [reenvío mediante ADB](https://developer.android.com/develop/ui/views/layout/webapps/access-local-server)
 
 1. Inicia Apache y MySQL en XAMPP. Abre [el catálogo de la API](http://localhost/freshmarket_api/productos.php) en Windows y comprueba que devuelve `"estado": "ok"`.
 2. Con el emulador iniciado, ejecuta este comando en PowerShell.
@@ -166,7 +170,7 @@ Para desplegarlo desde PowerShell, con Apache y MySQL iniciados en XAMPP:
 
 ```powershell
 New-Item -ItemType Directory -Force C:\xampp\htdocs\freshmarket_api
-Copy-Item -Path "C:\Users\YangpengNi\AndroidStudioProjects\LoginAndroid\backend_php\*.php" -Destination "C:\xampp\htdocs\freshmarket_api" -Force
+Copy-Item -Path ".\backend_php\*.php" -Destination "C:\xampp\htdocs\freshmarket_api" -Force
 ```
 
 Adapta la ruta de origen si el proyecto está en otra ubicación.
@@ -217,7 +221,7 @@ Para comprobarlo, consulta el endpoint con datos y con un filtro sin coincidenci
 }
 ```
 
-Los precios del catálogo y `precio_unitario` son importes **sin IVA**. Cliente y servidor calculan la base como la suma de precio unitario por cantidad; el IVA es el 10 % de la base, redondeado a céntimos hacia arriba cuando queda exactamente medio céntimo. El total es la base más ese IVA: en el ejemplo, base 5,19, IVA 0,52 y total 5,71. El modelo Android `Pedido` aplica la misma regla. Los importes enviados deben ser no negativos y tener como máximo dos decimales; el total debe coincidir exactamente con el calculado por el servidor. Las líneas repetidas para un mismo producto deben indicar el mismo precio y se agrupan.
+Los precios del catálogo y `precio_unitario` son importes **sin IVA**. La base suma el precio unitario multiplicado por la cantidad de cada línea. El IVA es el 10 % de la base, redondeado a céntimos con los medios céntimos hacia arriba. El total suma la base y el IVA. En el ejemplo, la base es 5,19 €, el IVA es 0,52 € y el total es 5,71 €. Android usa el mismo cálculo para el resumen de la cesta y el envío del pedido. Los importes admiten hasta dos decimales y deben ser no negativos. El servidor comprueba que el total coincide con su cálculo y agrupa las líneas repetidas cuando indican el mismo precio.
 
 El servidor consulta y bloquea los productos, comprueba los precios y el stock y guarda el pedido, sus líneas y el descuento de stock en una sola transacción. En caso de fallo revierte la transacción. Una creación correcta devuelve HTTP 201:
 
