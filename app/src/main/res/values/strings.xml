@@ -20,6 +20,7 @@
     <string name="catalog_mark_favorite">Marcar como favorito</string>
     <string name="catalog_unmark_favorite">Quitar de favoritos</string>
     <string name="favorites_title">Mis favoritos</string>
+    <string name="navigation_favorites">Favoritos</string>
     <string name="favorites_empty">Todavía no tienes favoritos. Marca un producto con el corazón en el catálogo para guardarlo.</string>
     <string name="favorites_load_error">No se pudieron cargar los favoritos.</string>
     <string name="favorites_save_error">No se pudo actualizar el favorito.</string>
@@ -49,14 +50,14 @@
     <string name="previous">Previous</string>
 
     <!-- Strings used for Local Basket -->
-    <string name="local_basket_title">Carrito Local</string>
+    <string name="local_basket_title">Cesta</string>
     <string name="items_count_label">Total de productos: %d</string>
     <string name="items_count_default">Total de productos: 0</string>
     <plurals name="basket_items_count">
         <item quantity="one">%1$d unidad en la cesta</item>
         <item quantity="other">%1$d unidades en la cesta</item>
     </plurals>
-    <string name="empty_basket_message">El carrito está vacío</string>
+    <string name="empty_basket_message">La cesta está vacía</string>
     <string name="basket_load_error">No se pudo consultar la cesta local.</string>
     <string name="basket_open_description">Abrir cesta</string>
     <string name="home_open_description">Volver al catálogo</string>
@@ -90,10 +91,28 @@
     <string name="fab_add_item">Añadir producto</string>
 
     <!-- Strings used for Confirm Basket -->
-    <string name="confirm_basket_title">Confirmar Pedido</string>
-    <string name="confirm_basket_subtitle">Revisa los productos de tu cesta antes de tramitar el pedido.</string>
-    <string name="btn_confirm_order">Confirmar Pedido</string>
+    <string name="confirm_basket_title">Confirmar pedido</string>
+    <string name="btn_confirm_order">Confirmar pedido</string>
     <string name="btn_cancel_order">Cancelar</string>
+    <string name="basket_base_label">Base imponible</string>
+    <string name="basket_vat_label">IVA (10 %)</string>
+    <string name="basket_total_label">Total</string>
+    <string name="basket_unit_price">%1$s por unidad, sin IVA</string>
+    <string name="basket_update_error">No se pudo actualizar la cesta.</string>
+    <string name="basket_clear">Vaciar cesta</string>
+    <string name="basket_clear_title">¿Vaciar la cesta?</string>
+    <string name="basket_clear_message">Se eliminarán todos los productos de la cesta.</string>
+    <string name="basket_clear_success">Cesta vaciada.</string>
+    <string name="basket_clear_error">No se pudo vaciar la cesta.</string>
+    <string name="basket_customer_hint">Nombre y apellidos</string>
+    <string name="basket_address_hint">Dirección de entrega</string>
+    <string name="basket_customer_error">Introduce un nombre válido o acorta el nombre indicado.</string>
+    <string name="basket_address_error">Introduce una dirección válida o acorta la dirección indicada.</string>
+    <string name="basket_order_loading">Enviando pedido</string>
+    <string name="basket_order_send_error">No se pudo enviar el pedido.</string>
+    <string name="network_error_local_permission">Para acceder al servidor por Wi-Fi, permite el acceso a la red local en los ajustes de FreshMarket y vuelve a intentarlo.</string>
+    <string name="basket_order_success">Pedido #%1$d confirmado.</string>
+    <string name="basket_order_cleanup_error">Pedido #%1$d confirmado. No se pudo actualizar la cesta.</string>
 
     <!-- TODO: Remove or change this placeholder text -->
     <string name="hello_blank_fragment">Hello blank fragment</string>

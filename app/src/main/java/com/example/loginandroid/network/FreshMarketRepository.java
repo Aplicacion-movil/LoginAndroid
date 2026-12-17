@@ -21,11 +21,13 @@ import retrofit2.Response;
 public final class FreshMarketRepository {
     private final FreshMarketApi api;
     private final NetworkMonitor networkMonitor;
+    private final Context appContext;
     private final Gson gson;
 
     public FreshMarketRepository(Context context) {
         this.api = ApiClient.getService();
-        this.networkMonitor = new NetworkMonitor(context);
+        this.appContext = context.getApplicationContext();
+        this.networkMonitor = new NetworkMonitor(appContext);
         this.gson = ApiClient.getGson();
     }
 
@@ -36,6 +38,10 @@ public final class FreshMarketRepository {
             ApiCallback<ProductosResponse> callback
     ) {
         callback.onLoadingChanged(true);
+        if (LocalNetworkAccess.isPermissionRequired(appContext)) {
+            deliverError(callback, ApiError.of(ApiError.Type.LOCAL_NETWORK_PERMISSION));
+            return null;
+        }
         if (!networkMonitor.isNetworkAvailable()) {
             deliverError(callback, ApiError.of(ApiError.Type.NO_NETWORK));
             return null;
@@ -75,6 +81,10 @@ public final class FreshMarketRepository {
             ApiCallback<CrearPedidoResponse> callback
     ) {
         callback.onLoadingChanged(true);
+        if (LocalNetworkAccess.isPermissionRequired(appContext)) {
+            deliverError(callback, ApiError.of(ApiError.Type.LOCAL_NETWORK_PERMISSION));
+            return null;
+        }
         if (!networkMonitor.isNetworkAvailable()) {
             deliverError(callback, ApiError.of(ApiError.Type.NO_NETWORK));
             return null;
@@ -93,7 +103,8 @@ public final class FreshMarketRepository {
                 }
 
                 CrearPedidoResponse body = response.body();
-                if (body == null || !body.isValid()) {
+                if ((response.code() != 200 && response.code() != 201)
+                        || body == null || !body.isValid()) {
                     deliverError(callback, ApiError.invalidResponse(body == null ? null : body.getMensaje()));
                     return;
                 }
@@ -114,6 +125,10 @@ public final class FreshMarketRepository {
             ApiCallback<HistorialPedidosResponse> callback
     ) {
         callback.onLoadingChanged(true);
+        if (LocalNetworkAccess.isPermissionRequired(appContext)) {
+            deliverError(callback, ApiError.of(ApiError.Type.LOCAL_NETWORK_PERMISSION));
+            return null;
+        }
         if (!networkMonitor.isNetworkAvailable()) {
             deliverError(callback, ApiError.of(ApiError.Type.NO_NETWORK));
             return null;

@@ -7,7 +7,7 @@ import android.database.sqlite.SQLiteOpenHelper;
 
 import android.database.Cursor;
 
-import com.example.loginandroid.model.Producto;
+import com.example.loginandroid.model.ItemCarrito;
 import com.example.loginandroid.model.ProductoFavorito;
 
 import java.util.ArrayList;
@@ -223,10 +223,10 @@ public class LocalBasketDDBBHandler extends SQLiteOpenHelper {
         return values;
     }
 
-    public List<Producto> getItems() {
+    public List<ItemCarrito> getItems() {
         SQLiteDatabase db = this.getReadableDatabase();
 
-        ArrayList<Producto> itemList = new ArrayList<>();
+        ArrayList<ItemCarrito> itemList = new ArrayList<>();
 
         try (Cursor cursor = db.query(
                 TABLE_NAME,
@@ -239,7 +239,7 @@ public class LocalBasketDDBBHandler extends SQLiteOpenHelper {
         )) {
             if (cursor.moveToFirst()) {
                 do {
-                    itemList.add(new Producto(
+                    itemList.add(new ItemCarrito(
                             cursor.getLong(cursor.getColumnIndexOrThrow(LOC_ID_COL)),
                             cursor.getLong(cursor.getColumnIndexOrThrow(PROD_ID_COL)),
                             cursor.getString(cursor.getColumnIndexOrThrow(NAME_COL)),
@@ -251,6 +251,38 @@ public class LocalBasketDDBBHandler extends SQLiteOpenHelper {
             }
         }
         return itemList;
+    }
+
+    public void setBasketQuantity(long localId, int quantity) {
+        if (quantity < 0) {
+            throw new IllegalArgumentException("La cantidad de la cesta no puede ser negativa.");
+        }
+        SQLiteDatabase db = getWritableDatabase();
+        String[] args = {String.valueOf(localId)};
+        if (quantity == 0) {
+            db.delete(TABLE_NAME, LOC_ID_COL + " = ?", args);
+            return;
+        }
+        ContentValues values = new ContentValues();
+        values.put(QUANT_COL, quantity);
+        db.update(TABLE_NAME, values, LOC_ID_COL + " = ?", args);
+    }
+
+    public void removeOrderedItems(List<ItemCarrito> orderedItems) {
+        SQLiteDatabase db = getWritableDatabase();
+        db.beginTransaction();
+        try {
+            for (ItemCarrito product : orderedItems) {
+                Object[] args = {product.getQuantity(), product.getId()};
+                db.execSQL("UPDATE " + TABLE_NAME + " SET " + QUANT_COL + " = MAX(0, " + QUANT_COL
+                        + " - ?) WHERE " + LOC_ID_COL + " = ?", args);
+                db.delete(TABLE_NAME, LOC_ID_COL + " = ? AND " + QUANT_COL + " <= 0",
+                        new String[]{String.valueOf(product.getId())});
+            }
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
+        }
     }
 
     public void updateProduct(int id, String name, float price, int quant, String img) {
